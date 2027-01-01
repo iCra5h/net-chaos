@@ -42,18 +42,18 @@ footer{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding-bott
 <header><span id="money"></span><span id="score"></span><span id="lv"></span><span id="lost"></span><button id="snd">🔊</button><button id="help">?</button></header><div id="hint"></div>
 <main>
 <canvas id="c"></canvas><div id="msg"></div><div id="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zfit">⤢</button></div>
-<div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">Тягни пальцем від <b>ISP</b> до будинку, щоб прокласти кабель. Абонентів підключай через SW чи дільник, правила під кнопкою <b>?</b>.<br>Тап по кабелю: апгрейд 100M → 1G або ремонт обриву.<br><br><b>SW</b> дає 5 портів. Кільце кабелів без керованого комутатора створює петлю. Тап по SW: заміна на керований (STP).<br>Тап по ISP: потужніший роутер.<br>Нові <b>заявки</b> чекають 30 с: обирай, кого вигідніше підключити. Пропущена заявка ❤ не забирає.<br>Закінчаться ❤, і гру закінчено.</p><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div></div><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div><button id="go">Вільна гра</button><button id="new" style="display:none">Нова гра</button></div></div>
+<div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">Тягни пальцем від <b>ISP</b> до будинку, щоб прокласти кабель. Кільця дозволені, правила під кнопкою <b>?</b>.<br>Тап по кабелю: апгрейд 100M → 1G або ремонт обриву.<br><br><b>SW</b> дає 5 портів. Кільце кабелів без керованого комутатора створює петлю. Тап по SW L1: апгрейд до L2 (STP).<br>Тап по ISP: потужніший роутер.<br>Нові <b>заявки</b> чекають 30 с: обирай, кого вигідніше підключити. Пропущена заявка ❤ не забирає.<br>Закінчаться ❤, і гру закінчено.</p><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div></div><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div><button id="go">Вільна гра</button><button id="new" style="display:none">Нова гра</button></div></div>
 <div id="shop"><div class="card"><h2>Плюшки провайдера</h2><p id="pmoney"></p><div id="plist"></div><button id="close">Закрити</button></div></div>
 <div id="rules"><div class="card"><h2>Правила підключення</h2><ul>
-<li><b>Абонент</b>: один кабель, від ISP, SW або дільника. На «Легко» можна ланцюжком.</li>
-<li><b>SW</b> (8 → 24 → 48 портів, тапом): від ISP чи іншого SW, далі абоненти, SW, OLT.</li>
-<li><b>OLT</b>: один аплінк в ISP/SW, далі тільки дільники.</li>
+<li><b>Абонент</b>: від ISP, SW, дільника або ланцюжком від сусіда.</li>
+<li><b>SW L1</b> звичайний, висне. <b>SW L2</b> (апгрейд 120$) не висне, має STP. Порти 8 → 24 → 48, тапом: від ISP чи іншого SW, далі абоненти, SW, OLT.</li>
+<li><b>OLT</b>: до двох аплінків в ISP/SW (кільце), далі дільники.</li>
 <li><b>Дільник 1:8</b>: від OLT до абонентів, уся гілка ділить 2.5G.</li>
 <li><b>Кільце</b> можна лише з керованим SW (STP), інакше шторм.</li>
 <li><b>Апгрейд кабелю</b>: 100M → 1G → 10G (тап).</li></ul><button id="rclose">Зрозуміло</button></div></div>
 <div id="panel"><div class="card"><h2 id="ptitle"></h2><div id="plist2"></div><button id="pclose">Назад</button></div></div>
 </main>
-<footer><button id="pause">Пауза</button><button id="sw">SW 80$</button><button id="olt" style="display:none">OLT 250$</button><button id="split" style="display:none">Дільник 1:8 40$</button><button id="cut">Демонтаж</button><button id="perks">🎁 Плюшки</button></footer>
+<footer><button id="pause">Пауза</button><button id="sw">SW L1 80$</button><button id="olt" style="display:none">OLT 250$</button><button id="split" style="display:none">Дільник 1:8 40$</button><button id="cut">Демонтаж</button><button id="perks">🎁 Плюшки</button></footer>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getElementById(id);
 const PORTS={isp:3,house:3,sw:8,olt:9,split:9},CAP=[100,1000,10000],CAPN=['100M','1G','10G'];
@@ -188,7 +188,7 @@ const src=N.map((m,j)=>({m,j})).filter(x=>!x.m.dead&&on.has(x.j)&&(x.j===0||x.m.
 if(src){const c=src.m.type==='split'?Math.round(cost(src.j,i)/2):n.free?0:cost(src.j,i);
 return S.money>=c?{t:'Тягни пальцем від '+(src.j?(src.m.type==='sw'?'SW':'дільника'):'ISP')+' до будинку ('+c+'$)',from:src.j,to:i}:{t:'Збери ще грошей на кабель: '+c+'$'}}
 const f=N.findIndex((m,j)=>!m.dead&&on.has(j)&&canGrow(m)&&ports(j)>=maxPorts(j));
-if(f>=0){const m=N[f],c=m.managed?UPC[m.ptier||0]:120;if(S.money>=c)return{t:m.managed?'Порти скінчились: тапни по комутатору, буде '+GEAR[m.type][(m.ptier||0)+1]+' ('+c+'$)':'Тапни по SW: керований (120$), потім ще раз для портів',node:f}}
+if(f>=0){const m=N[f],c=m.managed?UPC[m.ptier||0]:120;if(S.money>=c)return{t:m.managed?'Порти скінчились: тапни по комутатору, буде '+GEAR[m.type][(m.ptier||0)+1]+' ('+c+'$)':'Тапни по SW L1: апгрейд до L2 (120$), потім ще раз для портів',node:f}}
 if(S.money>=80)return{t:swMode==='sw'?'Тепер тапни по будь-якому кабелю біля ISP: SW стане посередині':'Немає вільних портів: натисни кнопку «SW»',btn:'sw',link:swMode==='sw'?S.links.find(l=>l.a===0||l.b===0):null};
 return{t:'Портів немає. Назбирай 80$ на SW'}}
 const nx=ISP[S.tier+1];if(nx&&S.total>ISP[S.tier].cap*.8&&S.money>=nx.c)return{t:'Роутер майже на межі: тапни по ISP ('+nx.c+'$)',node:0};
@@ -217,8 +217,8 @@ if(drag.to>=0)text(cost(drag.from,drag.to)+'$',drag.x,drag.y-30,'#fff',14)}
 S.nodes.forEach((n,i)=>{if(n.dead)return;const p=P(n);
 if(n.type==='split'){g.fillStyle='#3fd0ff';g.beginPath();g.moveTo(p.x,p.y-15);g.lineTo(p.x+18,p.y+12);g.lineTo(p.x-18,p.y+12);g.fill();
 text('1:8',p.x,p.y+8,'#06251a',11);text('дільник',p.x,p.y-20,'#3fd0ff',12);text(Math.max(0,ports(i)-1)+'/8',p.x,p.y+26,'#8aa0b6');return}
-if(isGear(n)){const dk=S.dark>0&&!n.ups;g.fillStyle=n.hung?'#ff5a5f':dk?'#222b36':n.managed?'#7b5cff':n.type==='olt'?'#2f8f9d':'#5d6d80';g.fillRect(p.x-20,p.y-11,40,22);
-text((n.hung?'завис':dk?'темно':n.type==='olt'?'OLT':n.managed?'STP':'SW')+(n.ups?' 🔋':''),p.x,p.y+4,'#fff',11);text(ports(i)+'/'+maxPorts(i),p.x,p.y+24,'#8aa0b6');return}
+if(isGear(n)){const dk=S.dark>0&&!n.ups;g.fillStyle=n.hung?'#ff5a5f':dk?'#222b36':n.managed?'#7b5cff':n.type==='olt'?'#2f8f9d':'#5d6d80';g.fillRect(p.x-28,p.y-11,56,22);
+text((n.hung?'завис':dk?'темно':n.type==='olt'?'OLT':n.managed?'L2 SW':'L1 SW')+(n.ups?' 🔋':''),p.x,p.y+4,'#fff',11);text(ports(i)+'/'+maxPorts(i),p.x,p.y+24,'#8aa0b6');return}
 if(n.type==='isp'){g.fillStyle='#4a8cff';g.fillRect(p.x-24,p.y-18,48,36);text('ISP',p.x,p.y+5,'#fff',15);
 text(Math.round(S.total||0)+'/'+ISP[S.tier].cap+'M'+(S.filter?' 🛡':''),p.x,p.y-26,S.total>ISP[S.tier].cap?'#ff5a5f':'#8aa0b6');
 text('порти '+ports(0)+'/'+ISP[S.tier].p,p.x,p.y+32,'#8aa0b6');text(S.name||'',p.x,p.y+47,'#e8eef5',13);return}
@@ -278,14 +278,12 @@ if(l.lvl>=(S.lvl>=3?2:1))return say(l.lvl>1?'Тут уже 10G':'10G відкр�
 const c=l.lvl?300:150;if(S.money<c)return say('Апгрейд коштує '+c+'$');S.money-=c;l.lvl++;say('Тепер '+CAPN[l.lvl])}
 function ponErr(a,b){if(S.nodes[a].gone||S.nodes[b].gone)return 'Спершу поверни абонента: тапни по ньому';const T=i=>S.nodes[i].type,near=i=>S.links.filter(l=>l.a===i||l.b===i).map(l=>l.a===i?l.b:l.a);
 for(const[x,y]of[[a,b],[b,a]]){
-if(S.diff!=='easy'&&T(x)==='house'){if(T(y)==='house')return 'Абонент не живить абонента: тягни від SW, дільника чи ISP';
-if(near(x).length)return 'В абонента лише один кабель'}
 if(T(x)==='split'){if(T(y)!=='olt'&&T(y)!=='house')return 'Дільник: лише від OLT до абонентів';
 if(T(y)==='olt'&&near(x).some(i=>T(i)==='olt'))return 'У дільника вже є аплінк'}
 if(T(x)==='house'){if(near(x).some(i=>T(i)==='split'))return 'Абонент з ONU нікого далі не живить';
 if(T(y)==='split'&&near(x).length)return 'Спершу прибери старий кабель абонента'}
 if(T(x)==='olt'){if(T(y)!=='split'&&T(y)!=='isp'&&T(y)!=='sw')return 'OLT: аплінк в ISP/SW, далі дільники';
-if(T(y)!=='split'&&near(x).some(i=>T(i)!=='split'))return 'У OLT вже є аплінк'}}}
+if(T(y)!=='split'&&near(x).filter(i=>T(i)!=='split').length>1)return 'У OLT вже два аплінки'}}}
 cv.onpointerdown=e=>{if(S.over)return;const p=pos(e),n=nodeAt(p);
 if(n>=0){drag={from:n,x:p.x,y:p.y,to:-1};cv.setPointerCapture(e.pointerId)}
 else{const i=linkAt(p);if(i>=0&&swMode==='sw')insert(i,p);else if(i>=0){tapLink(i);route();draw()}else if(swMode)place(p)}};
@@ -313,7 +311,7 @@ else if(!n.gone&&n.atk>0&&!S.filter){n.hole=n.atk;say('Blackhole: жертву �
 else if(cutMode){n.dead=true;S.links=S.links.filter(l=>l.a!==i&&l.b!==i);say('Демонтовано')}
 else if(n.type==='split')say('Пасивний дільник: світло йому не треба');
 else if(n.hung){n.hung=false;say('Перезавантажив')}
-else if(!n.managed)buy(120,'Керований SW',()=>n.managed=true);
+else if(!n.managed)buy(120,'Апгрейд до L2',()=>n.managed=true);
 else if(canGrow(n)&&ports(i)>=maxPorts(i)-1)grow(n);
 else if(S.lvl>=4&&!n.ups)buy(100,'ДБЖ',()=>n.ups=true);
 else if(canGrow(n))grow(n);

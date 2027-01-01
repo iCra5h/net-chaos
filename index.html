@@ -36,13 +36,17 @@ footer button.blink{animation:bl .8s infinite alternate}@keyframes bl{to{backgro
 #msg{position:absolute;left:0;right:0;bottom:4px;width:auto;pointer-events:none;text-shadow:0 1px 3px #000;color:var(--fg)}
 #zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}#zoom button{width:38px;height:38px;padding:0;font-size:18px;opacity:.85}
 footer{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding-bottom:max(8px,env(safe-area-inset-bottom))}footer button{flex:none;white-space:nowrap}
+#share{position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;background:#0e1621ee;padding:12px}
+#simg{display:block;max-width:100%;max-height:52vh;margin:0 auto;border-radius:8px}#snote{font-size:12px;color:var(--mut);margin:8px 0;text-align:center}
+.row3{display:flex;gap:6px;margin-bottom:6px}.row3 button{flex:1;padding:9px 4px}#sclose,#share2{width:100%}#share2{margin-top:8px}
+header{flex-wrap:wrap;font-size:13px}
 </style>
 </head>
 <body>
-<header><span id="money"></span><span id="score"></span><span id="lv"></span><span id="lost"></span><button id="snd">🔊</button><button id="help">?</button></header><div id="hint"></div>
+<header><span id="money"></span><span id="score"></span><span id="lv"></span><span id="lost"></span><button id="shbtn">📤</button><button id="snd">🔊</button><button id="help">?</button></header><div id="hint"></div>
 <main>
 <canvas id="c"></canvas><div id="msg"></div><div id="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zfit">⤢</button></div>
-<div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">Тягни пальцем від <b>ISP</b> до будинку, щоб прокласти кабель. Кільця дозволені, правила під кнопкою <b>?</b>.<br>Тап по кабелю: апгрейд 100M → 1G або ремонт обриву.<br><br><b>SW</b> дає 5 портів. Кільце кабелів без керованого комутатора створює петлю. Тап по SW L1: апгрейд до L2 (STP).<br>Тап по ISP: потужніший роутер.<br>Нові <b>заявки</b> чекають 30 с: обирай, кого вигідніше підключити. Пропущена заявка ❤ не забирає.<br>Закінчаться ❤, і гру закінчено.</p><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div></div><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div><button id="go">Вільна гра</button><button id="new" style="display:none">Нова гра</button></div></div>
+<div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">Тягни пальцем від <b>ISP</b> до будинку, щоб прокласти кабель. Кільця дозволені, правила під кнопкою <b>?</b>.<br>Тап по кабелю: апгрейд 100M → 1G або ремонт обриву.<br><br><b>SW</b> дає 5 портів. Кільце кабелів без керованого комутатора створює петлю. Тап по SW L1: апгрейд до L2 (STP).<br>Тап по ISP: потужніший роутер.<br>Нові <b>заявки</b> чекають 30 с: обирай, кого вигідніше підключити. Пропущена заявка ❤ не забирає.<br>Закінчаться ❤, і гру закінчено.</p><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div></div><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div><button id="go">Вільна гра</button><button id="share2">📤 Поділитися</button><button id="new" style="display:none">Нова гра</button></div></div>
 <div id="shop"><div class="card"><h2>Плюшки провайдера</h2><p id="pmoney"></p><div id="plist"></div><button id="close">Закрити</button></div></div>
 <div id="rules"><div class="card"><h2>Правила підключення</h2><ul>
 <li><b>Абонент</b>: від ISP, SW, дільника або ланцюжком від сусіда.</li>
@@ -52,8 +56,9 @@ footer{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding-bott
 <li><b>Кільце</b> можна лише з керованим SW (STP), інакше шторм.</li>
 <li><b>Апгрейд кабелю</b>: 100M → 1G → 10G (тап).</li></ul><button id="rclose">Зрозуміло</button></div></div>
 <div id="panel"><div class="card"><h2 id="ptitle"></h2><div id="plist2"></div><button id="pclose">Назад</button></div></div>
+<div id="share"><div class="card"><img id="simg" alt="Знімок мережі"><p id="snote"></p><div class="row3"><button id="ssend">Надіслати</button><button id="ssave">Зберегти</button><button id="scopy">Копіювати</button></div><button id="sclose">Закрити</button></div></div>
 </main>
-<footer><button id="pause">Пауза</button><button id="sw">SW L1 80$</button><button id="olt" style="display:none">OLT 250$</button><button id="split" style="display:none">Дільник 1:8 40$</button><button id="cut">Демонтаж</button><button id="perks">🎁 Плюшки</button></footer>
+<footer><button id="pause">Пауза</button><button id="spd">⏩ ×1</button><button id="sw">SW L1 80$</button><button id="olt" style="display:none">OLT 250$</button><button id="split" style="display:none">Дільник 1:8 40$</button><button id="cut">Демонтаж</button><button id="perks">🎁 Плюшки</button></footer>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getElementById(id);
 const PORTS={isp:3,house:3,sw:8,olt:9,split:9},CAP=[100,1000,10000],CAPN=['100M','1G','10G'];
@@ -361,7 +366,7 @@ function size(){const r=cv.getBoundingClientRect(),d=dpr(),k=r.width<700?2.5:1.8
 function home(){view.z=Math.max(1/K,.85);view.x=(W-VW/view.z)/2;view.y=(H-VH/view.z)/2;clampView()}
 const mid=v=>.5+(v-.5)/K;
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
-if(!paused){t+=dt;step(dt)}draw();requestAnimationFrame(loop)}
+for(let i=0;i<speed&&!paused;i++){t+=dt;step(dt)}draw();requestAnimationFrame(loop)}
 function start(saved){size();fresh();
 if(saved&&saved.S){Object.assign(S,saved.S);$('txt').textContent='Гру поставлено на паузу.';$('go').textContent='Продовжити';$('lvls').style.display=$('nm').style.display='none';$('new').style.display='';
 if(S.over){fresh()}}
@@ -530,6 +535,44 @@ if(e.key==='+'||e.key==='=')zoomAt(1.25,VW/2,VH/2);else if(e.key==='-')zoomAt(.8
 $('zin').onclick=()=>zoomAt(1.35,VW/2,VH/2);$('zout').onclick=()=>zoomAt(1/1.35,VW/2,VH/2);$('zfit').onclick=()=>{if(view.z<=1/K+.01)home();else{view.z=1/K;view.x=view.y=0;clampView()}};
 const snd=()=>$('snd').textContent=sound?'🔊':'🔇';
 $('snd').onclick=()=>{sound=!sound;keep('nc_snd',sound);snd()};snd();
+/* ===== швидкість, NOC-інженер, фінал, поширення ===== */
+let speed=1,shot=null,shotBlob=null,wasP=false;
+const GOAL=50;
+$('spd').onclick=()=>{speed=speed===1?2:1;$('spd').textContent='⏩ ×'+speed;$('spd').classList.toggle('sel',speed===2)};
+PERKS.push(['noc','🧑‍💻 NOC-інженер',800,'сам апгрейдить перевантажене за твої гроші']);
+ACH.city='Все місто підключено';
+function noc(){const over=S.links.find(l=>!l.pon&&!l.cut&&l.load>cap(l)&&l.lvl<(S.lvl>=3?2:1));
+if(over){const c=over.lvl?300:150;if(S.money>=c){S.money-=c;over.lvl++;say('NOC: кабель тепер '+CAPN[over.lvl])}return}
+if((S.total||0)>coreCap()*.95){const nx=ISP[S.tier+1],c=nx?nx.c:upCost();if(S.money>=c){S.money-=c;if(nx)S.tier++;else S.up=(S.up||0)+1;say('NOC: розширив ядро')}}}
+const step1=step;
+step=function(dt){step1(dt);
+if(S.perks.noc&&(S.nocT=(S.nocT||0)+dt)>2){S.nocT=0;noc();route()}
+if((!S.mode||S.mode==='free')&&!S.won&&!S.over&&online_n()>=GOAL){S.won=true;record();ach('city');SFX.win();
+show('🎉 Все місто підключено!',S.name+': '+GOAL+' абонентів онлайн за '+Math.floor(S.time/60)+' хв, '+(S.score|0)+' ⭐','Грати далі',play)}};
+const draw2=draw;
+draw=function(){draw2();if((!S.mode||S.mode==='free')&&!S.won)$('lv').textContent+=' · 🏙 '+online_n()+'/'+GOAL};
+
+/* знімок усієї мережі з рахунком */
+function snapshot(){const old={...view},ns=S.nodes.filter(n=>!n.dead).map(P);
+const x0=Math.min(...ns.map(p=>p.x))-60,x1=Math.max(...ns.map(p=>p.x))+60,y0=Math.min(...ns.map(p=>p.y))-70,y1=Math.max(...ns.map(p=>p.y))+70;
+view.z=Math.min(1.3,VW/(x1-x0),VH/(y1-y0));view.x=(x0+x1)/2-VW/view.z/2;view.y=(y0+y1)/2-VH/view.z/2;
+const gd=guide;guide=()=>{};draw();
+const W0=cv.width||VW,H0=cv.height||VH,head=Math.round(Math.max(110,W0*.17)),out=document.createElement('canvas');out.width=W0;out.height=H0+head;
+const c=out.getContext('2d');c.fillStyle='#101a26';c.fillRect(0,0,W0,out.height);c.drawImage(cv,0,head);
+c.fillStyle='#1a2635';c.fillRect(0,0,W0,head);c.textAlign='center';c.fillStyle='#e8eef5';c.font='bold '+Math.round(head*.3)+'px system-ui';c.fillText(S.name||'Мій провайдер',W0/2,head*.4,W0-20);
+c.fillStyle='#ffd24a';c.font=Math.round(head*.2)+'px system-ui';
+c.fillText('⭐ '+(S.score|0)+' · рівень '+S.lvl+' · абонентів '+online_n()+'. Побий!',W0/2,head*.78,W0-20);
+guide=gd;Object.assign(view,old);draw();return out}
+const note=s=>$('snote').textContent=s;
+function openShare(){if($('share').style.display==='flex')return;wasP=paused;paused=true;shot=snapshot();shotBlob=null;shot.toBlob?.(b=>shotBlob=b,'image/png');
+$('simg').src=shot.toDataURL?.('image/png')||'';note('Можна також затиснути картинку (або права кнопка) і зберегти.');$('share').style.display='flex'}
+const file=()=>new File([shotBlob],'net-chaos.png',{type:'image/png'});
+$('ssend').onclick=async()=>{try{if(!shotBlob||!navigator.canShare?.({files:[file()]}))return note('Цей браузер не вміє надсилати напряму. Збережи або скопіюй картинку.');
+await navigator.share({files:[file()],title:'Мережевий хаос',text:'Мій рахунок: '+(S.score|0)+'. Побий!'})}catch(e){if(e.name!=='AbortError')note('Тут надсилання заблоковане. Затисни картинку, щоб зберегти.')}};
+$('ssave').onclick=()=>{const a=document.createElement('a');a.href=$('simg').src;a.download='net-chaos.png';document.body?.appendChild(a);a.click?.();a.remove?.();note('Якщо файл не зберігся, затисни картинку.')};
+$('scopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shotBlob})]);note('Скопійовано, встав у чат.')}catch(e){note('Копіювання тут недоступне. Затисни картинку.')}};
+$('sclose').onclick=()=>{$('share').style.display='none';paused=wasP};
+$('shbtn').onclick=openShare;$('share2').onclick=openShare;
 window.claude?.hot?.snapshot(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>

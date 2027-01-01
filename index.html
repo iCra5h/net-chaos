@@ -57,7 +57,7 @@ header{flex-wrap:wrap;font-size:13px}
 <li><b>Кільце</b> можна лише з керованим SW (STP), інакше шторм.</li>
 <li><b>Апгрейд кабелю</b>: 100M → 1G → 10G (тап).</li></ul><button id="rclose">Зрозуміло</button></div></div>
 <div id="panel"><div class="card"><h2 id="ptitle"></h2><div id="plist2"></div><button id="pclose">Назад</button></div></div>
-<div id="share"><div class="card"><img id="simg" alt="Знімок мережі"><p id="snote"></p><div class="row3"><button id="ssend">Надіслати</button><button id="ssave">Зберегти</button><button id="scopy">Копіювати</button></div><button id="slink">🔗 Копіювати посилання</button><button id="sclose">Закрити</button></div></div>
+<div id="share"><div class="card"><img id="simg" alt="Знімок мережі"><p id="snote"></p><div class="row3"><button id="ssend">Надіслати</button><button id="ssave">Зберегти</button><button id="scopy">Копіювати</button></div><button id="slink">🔗 Копіювати підпис з посиланням</button><button id="sclose">Закрити</button></div></div>
 </main>
 <footer><button id="pause">Пауза</button><button id="spd">⏩ ×1</button><button id="sw">SW L1 80$</button><button id="olt" style="display:none">OLT 250$</button><button id="split" style="display:none">Дільник 1:8 40$</button><button id="cut">Демонтаж</button><button id="perks">🎁 Плюшки</button></footer>
 <script>
@@ -605,12 +605,12 @@ guide=gd;Object.assign(view,old);draw();return out}
 const note=s=>$('snote').textContent=s;
 function openShare(){if($('share').style.display==='flex')return;wasP=paused;paused=true;shot=snapshot();shotBlob=null;shot.toBlob?.(b=>shotBlob=b,'image/png');
 $('simg').src=shot.toDataURL?.('image/png')||'';let can=false;try{can=!!navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){}
-$('ssend').style.display=can?'':'none';note(can?'Тисни «Надіслати» і вибери, куди.':'Тисни «Копіювати» і встав у чат, або правою кнопкою по картинці збережи її.');$('share').style.display='flex'}
+$('ssend').style.display=can?'':'none';note(can?'Тисни «Надіслати»: піде картинка з посиланням.':'Спершу «Копіювати» картинку, потім підпис з посиланням.');$('share').style.display='flex'}
 const file=()=>new File([shotBlob],'net-chaos.png',{type:'image/png'});
 $('ssend').onclick=async()=>{try{if(!shotBlob||!navigator.canShare?.({files:[file()]}))return note('Цей браузер не вміє надсилати напряму. Збережи або скопіюй картинку.');
 await navigator.share({files:[file()],title:'Мережевий хаос',text:'Мій рахунок: '+(S.score|0)+'. Побий! '+LINK})}catch(e){if(e.name!=='AbortError')note('Тут надсилання заблоковане. Затисни картинку, щоб зберегти.')}};
 $('ssave').onclick=()=>{const a=document.createElement('a');a.href=$('simg').src;a.download='net-chaos.png';document.body?.appendChild(a);a.click?.();a.remove?.();note('Якщо файл не зберігся, затисни картинку.')};
-$('scopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shotBlob})]);note('Скопійовано, встав у чат.')}catch(e){note('Копіювання тут недоступне. Затисни картинку.')}};
+$('scopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shotBlob})]);note('1) Встав картинку в чат. 2) Повернись і тисни «Копіювати підпис з посиланням», встав у поле підпису.')}catch(e){note('Копіювання тут недоступне. Затисни картинку.')}};
 $('slink').onclick=async()=>{const m='Мій рахунок: '+(S.score|0)+'. Побий! '+LINK;try{await navigator.clipboard.writeText(m);note('Скопійовано: '+m)}catch(e){note(m)}};
 $('sclose').onclick=()=>{$('share').style.display='none';paused=wasP};
 $('shbtn').onclick=openShare;$('share2').onclick=openShare;

@@ -33,12 +33,15 @@ footer button.blink{animation:bl .8s infinite alternate}@keyframes bl{to{backgro
 #modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}#modes button{font-size:13px}
 #plist2 button{display:block;width:100%;text-align:left;margin-bottom:6px}#plist2 button:disabled{opacity:.5}#plist2 .row{background:none;padding:3px 0;margin:0}#pclose{width:100%;margin-top:8px}
 #ov{overflow:auto}#box{margin:auto}
+#msg{position:absolute;left:0;right:0;bottom:4px;width:auto;pointer-events:none;text-shadow:0 1px 3px #000;color:var(--fg)}
+#zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}#zoom button{width:38px;height:38px;padding:0;font-size:18px;opacity:.85}
+footer{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding-bottom:max(8px,env(safe-area-inset-bottom))}footer button{flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
 <header><span id="money"></span><span id="score"></span><span id="lv"></span><span id="lost"></span><button id="snd">🔊</button><button id="help">?</button></header><div id="hint"></div>
 <main>
-<canvas id="c"></canvas>
+<canvas id="c"></canvas><div id="msg"></div><div id="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zfit">⤢</button></div>
 <div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">Тягни пальцем від <b>ISP</b> до будинку, щоб прокласти кабель. Абонентів підключай через SW чи дільник, правила під кнопкою <b>?</b>.<br>Тап по кабелю: апгрейд 100M → 1G або ремонт обриву.<br><br><b>SW</b> дає 5 портів. Кільце кабелів без керованого комутатора створює петлю. Тап по SW: заміна на керований (STP).<br>Тап по ISP: потужніший роутер.<br>Нові <b>заявки</b> чекають 30 с: обирай, кого вигідніше підключити. Пропущена заявка ❤ не забирає.<br>Закінчаться ❤, і гру закінчено.</p><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div></div><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div><button id="go">Вільна гра</button><button id="new" style="display:none">Нова гра</button></div></div>
 <div id="shop"><div class="card"><h2>Плюшки провайдера</h2><p id="pmoney"></p><div id="plist"></div><button id="close">Закрити</button></div></div>
 <div id="rules"><div class="card"><h2>Правила підключення</h2><ul>
@@ -50,7 +53,7 @@ footer button.blink{animation:bl .8s infinite alternate}@keyframes bl{to{backgro
 <li><b>Апгрейд кабелю</b>: 100M → 1G → 10G (тап).</li></ul><button id="rclose">Зрозуміло</button></div></div>
 <div id="panel"><div class="card"><h2 id="ptitle"></h2><div id="plist2"></div><button id="pclose">Назад</button></div></div>
 </main>
-<footer><button id="pause">Пауза</button><span id="msg"></span><button id="sw">SW 80$</button><button id="olt" style="display:none">OLT 250$</button><button id="split" style="display:none">Дільник 1:8 40$</button><button id="cut">Демонтаж</button><button id="perks">🎁 Плюшки</button></footer>
+<footer><button id="pause">Пауза</button><button id="sw">SW 80$</button><button id="olt" style="display:none">OLT 250$</button><button id="split" style="display:none">Дільник 1:8 40$</button><button id="cut">Демонтаж</button><button id="perks">🎁 Плюшки</button></footer>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),$=id=>document.getElementById(id);
 const PORTS={isp:3,house:3,sw:8,olt:9,split:9},CAP=[100,1000,10000],CAPN=['100M','1G','10G'];
@@ -83,18 +86,18 @@ return BAD_ANY.test(w)||BAD_ANY.test(glued)||BAD_START.test(w)||BAD_START.test(g
 const cleanName=v=>v.replace(/[^\p{L}\p{N} .'’-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
 let pname='';try{const v=cleanName(localStorage.getItem('nc_name')||'');if(!badName(v))pname=v}catch(e){}
 function fresh(){S={name:pname||'Мій провайдер',diff,money:DIFF[diff].money,score:0,lost:0,time:0,nextHouse:12,nextCut:40,nextHang:55,over:false,perks:{},lvl:1,tier:0,filter:false,nextDark:25,dark:0,nextDdos:20,total:0,
-nodes:[{type:'isp',x:.5,y:.85}],links:[]};
-[[.22,.55],[.55,.4],[.8,.6]].forEach(p=>addHouse(p[0],p[1]));}
+nodes:[{type:'isp',x:mid(.5),y:mid(.85)}],links:[]};home();
+[[.22,.55],[.55,.4],[.8,.6]].forEach(p=>addHouse(mid(p[0]),mid(p[1])));}
 function addHouse(x,y){const r=Math.random(),l=S.lvl||1,kind=l>=3&&r<.18?'mkd':l>=2&&r<.45?'biz':'home';
 S.nodes.push({type:'house',kind,x,y,mood:100,dem:(25+Math.random()*15)*KIND[kind].d,got:0,atk:0})}
 const free=(x,y)=>S.nodes.every(n=>n.dead||Math.abs(n.x-x)*W>82||Math.abs(n.y-y)*H>92);
-function spawn(){for(let i=0;i<200;i++){const x=.1+Math.random()*.8,y=.07+Math.random()*.86;
+function spawn(){for(let i=0;i<200;i++){const span=Math.min(.94,(1.1+S.nodes.length/30)/K),x=.5+(Math.random()-.5)*span,y=.5+(Math.random()-.5)*span;
 if(free(x,y)){addHouse(x,y);S.nodes[S.nodes.length-1].lead=30;return true}}}
 function say(s){$('msg').textContent=s}
 const P=n=>({x:n.x*W,y:n.y*H});
 const ports=i=>S.links.filter(l=>l.a===i||l.b===i).length;
 const cap=l=>l.pon?2500:CAP[l.lvl];
-const cost=(a,b)=>Math.round(30+Math.hypot(S.nodes[a].x-S.nodes[b].x,S.nodes[a].y-S.nodes[b].y)*120);
+const cost=(a,b)=>Math.round(30+Math.hypot(S.nodes[a].x-S.nodes[b].x,S.nodes[a].y-S.nodes[b].y)*K*120);
 
 /* маршрути: найкоротші за кількістю хопів від ISP */
 const load=n=>n.hole>0?0:(S.perks.cache?.8:1)*(S.perks.iptv?1.15:1)*n.dem*(n.atk>0&&!S.filter?4:1);
@@ -156,7 +159,7 @@ g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.setLineDash([])}
 function text(s,x,y,col,sz){g.fillStyle=col;g.font=(sz||11)+'px system-ui';g.textAlign='center';g.fillText(s,x,y)}
 const bg=document.createElement('canvas');
 /* вигадане місто без прив'язки до реальної географії */
-function city(){bg.width=cv.width;bg.height=cv.height;const c=bg.getContext('2d'),d=devicePixelRatio||1;c.setTransform(d,0,0,d,0,0);
+function city(){const d=Math.min(dpr(),Math.sqrt(8e6/(W*H)));bg.width=W*d;bg.height=H*d;const c=bg.getContext('2d');c.setTransform(d,0,0,d,0,0);
 let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
 c.fillStyle='#101a26';c.fillRect(0,0,W,H);
 for(let y=6;y<H;y+=58)for(let x=6;x<W;x+=72){const park=rnd()<.1;c.fillStyle=park?'#12291f':'#142130';c.fillRect(x,y,62,48);
@@ -220,21 +223,21 @@ if(n.type==='isp'){g.fillStyle='#4a8cff';g.fillRect(p.x-24,p.y-18,48,36);text('I
 text(Math.round(S.total||0)+'/'+ISP[S.tier].cap+'M'+(S.filter?' 🛡':''),p.x,p.y-26,S.total>ISP[S.tier].cap?'#ff5a5f':'#8aa0b6');
 text('порти '+ports(0)+'/'+ISP[S.tier].p,p.x,p.y+32,'#8aa0b6');text(S.name||'',p.x,p.y+47,'#e8eef5',13);return}
 g.fillStyle=n.gone?'#445':n.atk>0&&!S.filter?'#ff5a5f':n.hole>0?'#222b36':n.got>.99?'#35c28f':n.got>0?'#f5b942':'#c7ced8';
-if(n.kind==='biz'){g.fillRect(p.x-19,p.y-22,38,37);g.strokeStyle='#ffd24a';g.lineWidth=3;g.strokeRect(p.x-19,p.y-22,38,37);
+if(n.kind==='biz'){const full=!lite();g.fillRect(p.x-19,p.y-22,38,37);g.strokeStyle='#ffd24a';g.lineWidth=3;g.strokeRect(p.x-19,p.y-22,38,37);
 g.fillStyle='#0e1621';for(let i=0;i<3;i++)g.fillRect(p.x-12+i*9,p.y-16,6,8);
-g.fillStyle='#ffd24a';g.fillRect(p.x-24,p.y+28,48,14);text('БІЗНЕС',p.x,p.y+39,'#0e1621',10)}
+if(full){g.fillStyle='#ffd24a';g.fillRect(p.x-24,p.y+28,48,14);text('БІЗНЕС',p.x,p.y+39,'#0e1621',10)}}
 else if(n.kind==='mkd'){g.fillRect(p.x-23,p.y-24,46,39);g.fillStyle='#0e1621';for(let i=0;i<8;i++)g.fillRect(p.x-18+(i%4)*10,p.y-20+(i/4|0)*9,6,5);
-text('МКД',p.x,p.y+39,'#8aa0b6',10)}
+if(!lite())text('МКД',p.x,p.y+39,'#8aa0b6',10)}
 else{g.beginPath();g.moveTo(p.x-17,p.y-4);g.lineTo(p.x,p.y-20);g.lineTo(p.x+17,p.y-4);g.lineTo(p.x+13,p.y-4);
 g.lineTo(p.x+13,p.y+15);g.lineTo(p.x-13,p.y+15);g.lineTo(p.x-13,p.y-4);g.fill();}
 if(n.gone){text('пішов',p.x,p.y+30,'#8aa0b6');return}
-text(Math.round(load(n))+'M',p.x,p.y+10,n.hole>0?'#fff':'#06251a');
+text(lite()?'':Math.round(load(n))+'M',p.x,p.y+10,n.hole>0?'#fff':'#06251a');
 g.fillStyle='#2a3b50';g.fillRect(p.x-16,p.y+20,32,5);
 g.fillStyle=n.mood>60?'#35c28f':n.mood>30?'#f5b942':'#ff5a5f';g.fillRect(p.x-16,p.y+20,32*n.mood/100,5)});
 const SPC={'100M':'#5d6d80','1G':'#2b6cff','10G':'#b8860b',PON:'#12809c'};
 const used=S.nodes.filter(n=>!n.dead).map(n=>{const p=P(n);return[p.x-36,p.y-(n.type==='house'?26:30),p.x+36,p.y+(n.type==='house'?n.kind&&n.kind!=='home'?45:28:n.type==='isp'?52:36)]});
 const hit=r=>used.some(u=>r[0]<u[2]&&r[2]>u[0]&&r[1]<u[3]&&r[3]>u[1]);
-tags.forEach(([a,b,str,sp,link])=>{if(!str)return;g.font='11px system-ui';const w=g.measureText(str)?.width||40,bw=sp?34:0;
+tags.forEach(([a,b,str,sp,link])=>{if(!str||lite()&&!link.cut&&link.load<=cap(link))return;g.font='11px system-ui';const w=g.measureText(str)?.width||40,bw=sp?34:0;
 const len=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/len,ny=(b.x-a.x)/len;
 for(const full of[true,false]){if(!full&&!bw)return;const tw=full?w+8+bw:bw;
 for(const o of[0,16,-16,30,-30])for(const k of[.5,.38,.62,.27,.73,.18,.82]){
@@ -254,13 +257,19 @@ $('lv').textContent='Рів. '+S.lvl+(S.lvl<LV.length?' · '+Math.min(99,(S.scor
 $('olt').style.display=$('split').style.display=S.lvl>=2?'':'none';
 }
 
-const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-const nodeAt=p=>S.nodes.findIndex(n=>!n.dead&&Math.hypot(P(n).x-p.x,P(n).y-p.y)<30);
+const view={z:1,x:0,y:0};let K=1,VW=1,VH=1;
+const screen=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const pos=e=>{const p=screen(e);return{x:p.x/view.z+view.x,y:p.y/view.z+view.y}};
+const dpr=()=>Math.min(2,devicePixelRatio||1);
+const lite=()=>view.z<.8||S.nodes.length>30;
+function clampView(){view.z=Math.max(1/K,Math.min(2.5,view.z));view.x=Math.max(0,Math.min(W-VW/view.z,view.x));view.y=Math.max(0,Math.min(H-VH/view.z,view.y))}
+function zoomAt(f,sx,sy){const wx=sx/view.z+view.x,wy=sy/view.z+view.y;view.z*=f;view.z=Math.max(1/K,Math.min(2.5,view.z));view.x=wx-sx/view.z;view.y=wy-sy/view.z;clampView()}
+const nodeAt=p=>S.nodes.findIndex(n=>!n.dead&&Math.hypot(P(n).x-p.x,P(n).y-p.y)<Math.max(30,24/view.z));
 function linkAt(p){
 const t=S.links.findIndex(l=>l.tag&&Math.abs(p.x-l.tag.x)<l.tag.w/2+8&&Math.abs(p.y-l.tag.y)<14);if(t>=0)return t;
 let best=-1,score=1e9;S.links.forEach((l,i)=>{const a=P(S.nodes[l.a]),b=P(S.nodes[l.b]),dx=b.x-a.x,dy=b.y-a.y,
 k=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a.x+dx*k-p.x,a.y+dy*k-p.y);
-const v=d-(l.cut||l.load>cap(l)?14:0);if(d<20&&v<score){score=v;best=i}});return best}
+const v=d-(l.cut||l.load>cap(l)?14:0);if(d<Math.max(20,16/view.z)&&v<score){score=v;best=i}});return best}
 function tapLink(i){const l=S.links[i];
 if(cutMode){S.links.splice(i,1);say('Кабель демонтовано');return}
 if(l.blk&&!cutMode)return say('Резервний лінк, увімкнеться при обриві');if(l.cut){if(S.money<30)return say('Бракує грошей на ремонт');S.money-=30;l.cut=false;return say('Зварили, працює')}
@@ -346,7 +355,9 @@ $('new').onclick=()=>{menu=true;$('ttl').textContent='Нова гра';$('txt').
 $('pause').onclick=()=>{if(S.over||$('ov').style.display!=='none')return;paused=true;$('ttl').textContent='Пауза';$('txt').textContent='';$('go').textContent='Продовжити';$('new').style.display='';$('lvls').style.display=$('nm').style.display='none';$('ov').style.display='flex'};
 ['sw','olt','split'].forEach(k=>$(k).onclick=()=>{setSw(swMode===k?false:k);say(swMode?'Тапни порожнє місце':'')});
 $('cut').onclick=()=>{cutMode=!cutMode;$('cut').classList.toggle('on',cutMode);say(cutMode?'Тапни кабель чи SW':'')};
-function size(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);city()}
+function size(){const r=cv.getBoundingClientRect(),d=dpr(),k=r.width<700?2.5:1.8,fresh_=K!==k||VW===1;K=k;VW=r.width;VH=r.height;W=VW*K;H=VH*K;cv.width=VW*d;cv.height=VH*d;if(fresh_)home();clampView();city()}
+function home(){view.z=Math.max(1/K,.85);view.x=(W-VW/view.z)/2;view.y=(H-VH/view.z)/2;clampView()}
+const mid=v=>.5+(v-.5)/K;
 function loop(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
 if(!paused){t+=dt;step(dt)}draw();requestAnimationFrame(loop)}
 function start(saved){size();fresh();
@@ -488,6 +499,33 @@ if(S.over||menu&&!S.time){Math.random=realRandom}go0()};
 $('new').addEventListener?.('click',()=>{after=null;Math.random=realRandom;$('panel').style.display='none'});
 $('mtut').onclick=()=>startMode('tut');$('mmis').onclick=()=>{if(saveName())panel('mis')};
 $('mday').onclick=()=>startMode('daily');$('mtop').onclick=()=>panel('top');$('pclose').onclick=()=>$('panel').style.display='none';
+const draw1=draw;
+draw=function(){const d=dpr(),z=view.z*d;g.setTransform(z,0,0,z,-view.x*z,-view.y*z);draw1();
+g.setTransform(d,0,0,d,0,0);S.nodes.forEach(n=>{if(n.dead||!(n.lead>0||n.hung||n.cat||n.call>0||n.poach>0))return;
+const p=P(n),x=(p.x-view.x)*view.z,y=(p.y-view.y)*view.z;if(x>=0&&x<=VW&&y>=0&&y<=VH)return;
+const cx=Math.max(14,Math.min(VW-14,x)),cy=Math.max(14,Math.min(VH-14,y));g.fillStyle=n.lead>0?'#ffd24a':'#ff5a5f';g.beginPath();g.arc(cx,cy,11,0,7);g.fill();text('!',cx,cy+4,'#0e1621',13)})};
+const pts=new Map();let pend=null,pinch=null,multi=false;
+const down1=cv.onpointerdown,move1=cv.onpointermove,up1=cv.onpointerup;
+const two=()=>{const[a,b]=[...pts.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
+cv.onpointerdown=e=>{if(e.isPrimary){pts.clear();multi=false;pinch=null}const q=screen(e);pts.set(e.pointerId,q);
+if(pts.size>1){multi=true;pend=null;drag=null;pinch=two();return}
+if(e.isTrusted===false||nodeAt(pos(e))>=0)return down1(e);
+pend={e:{clientX:e.clientX,clientY:e.clientY,pointerId:e.pointerId},start:q,last:q,moved:false};cv.setPointerCapture?.(e.pointerId)};
+cv.onpointermove=e=>{if(!pts.has(e.pointerId))return;const q=screen(e);pts.set(e.pointerId,q);
+if(pts.size>1){const n=two();if(pinch){zoomAt(n.d/pinch.d,n.x,n.y);view.x-=(n.x-pinch.x)/view.z;view.y-=(n.y-pinch.y)/view.z;clampView()}pinch=n;return}
+if(pend){if(Math.hypot(q.x-pend.start.x,q.y-pend.start.y)>10)pend.moved=true;
+if(pend.moved){view.x-=(q.x-pend.last.x)/view.z;view.y-=(q.y-pend.last.y)/view.z;clampView()}pend.last=q;return}
+move1(e)};
+cv.onpointerup=e=>{pts.delete(e.pointerId);pinch=null;if(multi){drag=null;pend=null;return}
+if(pend){const t=pend;pend=null;if(!t.moved)down1(t.e);return}up1(e)};
+cv.onpointercancel=e=>{pts.delete(e.pointerId);pend=pinch=null;drag=null};
+/* браузер: коліщатко або щипок тачпада масштабує, два пальці по тачпаду рухають мапу, клавіші + - 0 */
+cv.onwheel=e=>{e.preventDefault();const q=screen(e);
+if(!e.ctrlKey&&!e.deltaMode&&(e.deltaX||Math.abs(e.deltaY)<50)){view.x+=e.deltaX/view.z;view.y+=e.deltaY/view.z;clampView()}
+else zoomAt(Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*(e.ctrlKey?.01:.003)),q.x,q.y)};
+addEventListener('keydown',e=>{if(e.target?.tagName==='INPUT'||e.ctrlKey||e.metaKey)return;
+if(e.key==='+'||e.key==='=')zoomAt(1.25,VW/2,VH/2);else if(e.key==='-')zoomAt(.8,VW/2,VH/2);else if(e.key==='0')home()});
+$('zin').onclick=()=>zoomAt(1.35,VW/2,VH/2);$('zout').onclick=()=>zoomAt(1/1.35,VW/2,VH/2);$('zfit').onclick=()=>{if(view.z<=1/K+.01)home();else{view.z=1/K;view.x=view.y=0;clampView()}};
 const snd=()=>$('snd').textContent=sound?'🔊':'🔇';
 $('snd').onclick=()=>{sound=!sound;keep('nc_snd',sound);snd()};snd();
 window.claude?.hot?.snapshot(()=>({S}));

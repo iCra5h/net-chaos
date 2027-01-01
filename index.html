@@ -424,9 +424,9 @@ const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const realRandom=Math.random;
 let sound=store('nc_snd',true),ac=null,fx=[],after=null,coinT=0,prev={};
 function tone(f,d,type,at){if(!sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain(),t0=ac.currentTime+(at||0);
-o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(.08,t0);v.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(v);v.connect(ac.destination);o.start(t0);o.stop(t0+d)}catch(e){}}
-const SFX={cable:()=>tone(520,.08,'square'),coin:()=>{tone(880,.08);tone(1320,.12,'sine',.07)},bad:()=>tone(140,.25,'sawtooth'),
-alarm:()=>{tone(600,.12,'square');tone(420,.16,'square',.13)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',i*.11))};
+o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(.0001,t0);v.gain.linearRampToValueAtTime(.035,t0+.015);v.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(v);v.connect(ac.destination);o.start(t0);o.stop(t0+d)}catch(e){}}
+const SFX={cable:()=>tone(440,.08),coin:()=>{tone(880,.08);tone(1320,.12,'sine',.07)},bad:()=>tone(220,.25),
+alarm:()=>{tone(520,.14);tone(390,.18,'sine',.15)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',i*.11))};
 const buzz=ms=>{try{navigator.vibrate?.(ms)}catch(e){}};
 const pop=(x,y,str,col)=>fx.push({x,y,str,col,t:1});
 const spark=(x,y)=>{for(let i=0;i<14;i++)fx.push({x,y,vx:(realRandom()-.5)*160,vy:(realRandom()-.8)*160,col:'#ffd24a',t:.7})};
@@ -626,15 +626,14 @@ $('shbtn').onclick=openShare;$('share2').onclick=openShare;
 /* ===== фонова музика (власна, генерується браузером) ===== */
 let music=store('nc_mus',true),mNext=0,mStep=0;
 const CHORDS=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]];
-function note2(f,at,d,vol,type){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;
-v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(vol,at+.02);v.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(v);v.connect(ac.destination);o.start(at);o.stop(at+d)}
+function note2(f,at,d,vol,type,att){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;
+v.gain.setValueAtTime(.0001,at);v.gain.linearRampToValueAtTime(vol,at+(att||.02));v.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(v);v.connect(ac.destination);o.start(at);o.stop(at+d)}
 function musicTick(){if(!ac||!sound||!music||globalThis.document?.hidden)return;
-const hot=storm||S.nodes.some(n=>n.atk>0&&!n.gone),len=hot?.19:.27;
 if(mNext<ac.currentTime)mNext=ac.currentTime+.05;
 while(mNext<ac.currentTime+.6){const c=CHORDS[(mStep/8|0)%4],i=mStep%8;
-if(i===0)note2(c[0]/2,mNext,len*7,.028,'sine');
-note2(c[[0,1,2,1,0,2,1,2][i]]*(i>3?2:1),mNext,len*1.7,.012,'triangle');
-mNext+=len;mStep++}}
+if(i===0)c.forEach(f=>note2(f/2,mNext,4.2,.007,'sine',1.2));
+if(i%2===0&&realRandom()<.55)note2(c[realRandom()*3|0],mNext,1.6,.008,'sine',.15);
+mNext+=.5;mStep++}}
 addEventListener('pointerdown',()=>{if(!sound||!music)return;try{ac=ac||new AudioContext();ac.resume?.()}catch(e){}});
 setInterval(musicTick,200)?.unref?.();
 /* один значок: 🎵 звуки й музика, 🔊 лише звуки, 🔇 тиша */
@@ -663,7 +662,7 @@ const step2=step;step=function(dt){step2(dt);extras(dt)};
 const advice2=advice;advice=function(){const h=advice2();if(!h.t.startsWith('✅')&&!h.t.startsWith('Тягни пальцем'))return h;
 const i=S.nodes.findIndex(n=>n.kind==='sla'&&!n.dead&&!n.gone&&!n.lead&&n.res===false&&n.got>0);
 return i>=0?{t:'🏥 SLA без резерву: дай другий шлях кільцем через SW L2',node:i}:S.warn>0&&!S.perks.arrest?{t:'⛈ Гроза за '+Math.ceil(S.warn)+' с'}:h};
-const draw3=draw;draw=function(){draw3();if(S.warn>0){g.setTransform(1,0,0,1,0,0);g.fillStyle=t*5%1<.08?'#ffffff55':'#0b102055';g.fillRect(0,0,cv.width,cv.height)}};
+const draw3=draw;draw=function(){draw3();if(S.warn>0){g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b102055';g.fillRect(0,0,cv.width,cv.height)}};
 window.claude?.hot?.snapshot(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>

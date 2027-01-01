@@ -103,7 +103,8 @@ const DIST=[
 {n:'Личаківський',d:'Тихо: обриви рідше, бізнесу менше',biz:.5,cut:1.6},
 {n:'Сихівський',d:'Багатоповерхівки з самого старту',mkdL:1},
 {n:'Франківський',d:'Бонус за заявки в півтора раза більший',bonus:1.5},
-{n:'Шевченківський',d:'+200$ на старті',money:200}];
+{n:'Шевченківський',d:'+200$ на старті',money:200},
+{n:'Новий Львів',d:'Новобудови: заявки приходять частіше',rate:.75}];
 let dist=+(()=>{try{return localStorage.getItem('nc_dist')}catch(e){}})()||0;if(!DIST[dist])dist=0;
 const Z=()=>DIST[S?.dist]||{};
 function addHouse(x,y){const r=Math.random(),l=S.lvl||1,mk=l>=(Z().mkdL||3)?.18:0,kind=r<mk?'mkd':l>=2&&r<mk+.27*(Z().biz||1)?'biz':'home';
@@ -163,7 +164,7 @@ if(S.lvl>=5&&(S.nextDdos-=dt)<0){S.nextDdos=30+Math.random()*20;const h=S.nodes.
 if(h.length){h[Math.random()*h.length|0].atk=15;say(S.filter?'DDoS відбито фільтром':'DDoS! Тапни по червоній жертві')}}
 if(!S.noLv&&S.lvl<LV.length&&S.score>=LV[S.lvl]){const bonus=150*S.lvl;S.money+=bonus;S.lvl++;if(S.lost)S.lost--;paused=true;drag=null;
 $('ttl').textContent='Рівень '+S.lvl;$('txt').textContent=NEWS[S.lvl-1]+' Бонус '+bonus+'$, і одне ❤ відновлено.';$('go').textContent='Далі';$('lvls').style.display=$('nm').style.display='none';$('new').style.display='none';$('ov').style.display='flex'}
-if(S.time>S.nextHouse){S.nextHouse+=Math.max(11,18-S.time/40)/D().k;const a=spawn(),b=spawn();if(a||b)say('Нові заявки: кого підключиш першим?')}
+if(S.time>S.nextHouse){S.nextHouse+=Math.max(11,18-S.time/40)*(Z().rate||1)/D().k;const a=spawn(),b=spawn();if(a||b)say('Нові заявки: кого підключиш першим?')}
 if(S.time>S.nextCut){S.nextCut+=(15+Math.random()*15)*(Z().cut||1)/D().k**2;const ok=S.links.filter(l=>!l.cut);
 if(ok.length){ok[Math.random()*ok.length|0].cut=true;say('Обрив! Тапни по кабелю (30$)')}}
 if(S.lost>=D().lives){S.over=true;paused=true;const sc=S.score|0;

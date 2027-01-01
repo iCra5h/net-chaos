@@ -38,7 +38,7 @@ footer button.blink{animation:bl .8s infinite alternate}@keyframes bl{to{backgro
 footer{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding-bottom:max(8px,env(safe-area-inset-bottom))}footer button{flex:none;white-space:nowrap}
 #share{position:absolute;inset:0;z-index:3;display:none;align-items:center;justify-content:center;background:#0e1621ee;padding:12px}
 #simg{display:block;max-width:100%;max-height:52vh;margin:0 auto;border-radius:8px}#snote{font-size:12px;color:var(--mut);margin:8px 0;text-align:center}
-.row3{display:flex;gap:6px;margin-bottom:6px}.row3 button{flex:1;padding:9px 4px}#sclose,#share2{width:100%}#share2{margin-top:8px}
+.row3{display:flex;gap:6px;margin-bottom:6px}.row3 button{flex:1;padding:9px 4px}#sclose,#share2,#slink{width:100%}#slink{margin-bottom:6px}#snote{user-select:text}#share2{margin-top:8px}
 header{flex-wrap:wrap;font-size:13px}
 #dist{width:100%;padding:9px;border-radius:8px;background:#101a26;color:#e8eef5;border:1px solid #3a4b60;font-size:16px}#dnote{font-size:12px;color:var(--mut);margin:4px 0 8px}#box{max-height:100%;overflow:auto}
 </style>
@@ -57,7 +57,7 @@ header{flex-wrap:wrap;font-size:13px}
 <li><b>Кільце</b> можна лише з керованим SW (STP), інакше шторм.</li>
 <li><b>Апгрейд кабелю</b>: 100M → 1G → 10G (тап).</li></ul><button id="rclose">Зрозуміло</button></div></div>
 <div id="panel"><div class="card"><h2 id="ptitle"></h2><div id="plist2"></div><button id="pclose">Назад</button></div></div>
-<div id="share"><div class="card"><img id="simg" alt="Знімок мережі"><p id="snote"></p><div class="row3"><button id="ssend">Надіслати</button><button id="ssave">Зберегти</button><button id="scopy">Копіювати</button></div><button id="sclose">Закрити</button></div></div>
+<div id="share"><div class="card"><img id="simg" alt="Знімок мережі"><p id="snote"></p><div class="row3"><button id="ssend">Надіслати</button><button id="ssave">Зберегти</button><button id="scopy">Копіювати</button></div><button id="slink">🔗 Копіювати посилання</button><button id="sclose">Закрити</button></div></div>
 </main>
 <footer><button id="pause">Пауза</button><button id="spd">⏩ ×1</button><button id="sw">SW L1 80$</button><button id="olt" style="display:none">OLT 250$</button><button id="split" style="display:none">Дільник 1:8 40$</button><button id="cut">Демонтаж</button><button id="perks">🎁 Плюшки</button></footer>
 <script>
@@ -572,6 +572,8 @@ $('zin').onclick=()=>zoomAt(1.35,VW/2,VH/2);$('zout').onclick=()=>zoomAt(1/1.35,
 const snd=()=>$('snd').textContent=sound?'🔊':'🔇';
 $('snd').onclick=()=>{sound=!sound;keep('nc_snd',sound);snd()};snd();
 /* ===== швидкість, NOC-інженер, фінал, поширення ===== */
+/* адреса гри: своя, якщо вона на хостингу, інакше GitHub Pages */
+const LINK=(()=>{try{const l=location;if(/^https?:/.test(l.protocol)&&!/claude|localhost|127\./.test(l.hostname))return l.origin+l.pathname.replace(/index\.html$/,'')}catch(e){}return 'https://icra5h.github.io/net-chaos/'})();
 let speed=1,shot=null,shotBlob=null,wasP=false;
 const GOAL=50;
 $('spd').onclick=()=>{speed=speed===1?2:1;$('spd').textContent='⏩ ×'+speed;$('spd').classList.toggle('sel',speed===2)};
@@ -597,7 +599,8 @@ const W0=cv.width||VW,H0=cv.height||VH,head=Math.round(Math.max(110,W0*.17)),out
 const c=out.getContext('2d');c.fillStyle='#101a26';c.fillRect(0,0,W0,out.height);c.drawImage(cv,0,head);
 c.fillStyle='#1a2635';c.fillRect(0,0,W0,head);c.textAlign='center';c.fillStyle='#e8eef5';c.font='bold '+Math.round(head*.3)+'px system-ui';c.fillText((S.name||'Мій провайдер')+(Z().n?' · '+Z().n:''),W0/2,head*.4,W0-20);
 c.fillStyle='#ffd24a';c.font=Math.round(head*.2)+'px system-ui';
-c.fillText('⭐ '+(S.score|0)+' · рівень '+S.lvl+' · абонентів '+online_n()+'. Побий!',W0/2,head*.78,W0-20);
+c.fillText('⭐ '+(S.score|0)+' · рівень '+S.lvl+' · абонентів '+online_n()+'. Побий!',W0/2,head*.7,W0-20);
+c.fillStyle='#35c28f';c.font=Math.round(head*.16)+'px system-ui';c.fillText('Грати: '+LINK.replace(/^https?:\/\//,''),W0/2,head*.93,W0-20);
 guide=gd;Object.assign(view,old);draw();return out}
 const note=s=>$('snote').textContent=s;
 function openShare(){if($('share').style.display==='flex')return;wasP=paused;paused=true;shot=snapshot();shotBlob=null;shot.toBlob?.(b=>shotBlob=b,'image/png');
@@ -605,9 +608,10 @@ $('simg').src=shot.toDataURL?.('image/png')||'';let can=false;try{can=!!navigato
 $('ssend').style.display=can?'':'none';note(can?'Тисни «Надіслати» і вибери, куди.':'Тисни «Копіювати» і встав у чат, або правою кнопкою по картинці збережи її.');$('share').style.display='flex'}
 const file=()=>new File([shotBlob],'net-chaos.png',{type:'image/png'});
 $('ssend').onclick=async()=>{try{if(!shotBlob||!navigator.canShare?.({files:[file()]}))return note('Цей браузер не вміє надсилати напряму. Збережи або скопіюй картинку.');
-await navigator.share({files:[file()],title:'Мережевий хаос',text:'Мій рахунок: '+(S.score|0)+'. Побий!'})}catch(e){if(e.name!=='AbortError')note('Тут надсилання заблоковане. Затисни картинку, щоб зберегти.')}};
+await navigator.share({files:[file()],title:'Мережевий хаос',text:'Мій рахунок: '+(S.score|0)+'. Побий! '+LINK})}catch(e){if(e.name!=='AbortError')note('Тут надсилання заблоковане. Затисни картинку, щоб зберегти.')}};
 $('ssave').onclick=()=>{const a=document.createElement('a');a.href=$('simg').src;a.download='net-chaos.png';document.body?.appendChild(a);a.click?.();a.remove?.();note('Якщо файл не зберігся, затисни картинку.')};
 $('scopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shotBlob})]);note('Скопійовано, встав у чат.')}catch(e){note('Копіювання тут недоступне. Затисни картинку.')}};
+$('slink').onclick=async()=>{const m='Мій рахунок: '+(S.score|0)+'. Побий! '+LINK;try{await navigator.clipboard.writeText(m);note('Скопійовано: '+m)}catch(e){note(m)}};
 $('sclose').onclick=()=>{$('share').style.display='none';paused=wasP};
 $('shbtn').onclick=openShare;$('share2').onclick=openShare;
 window.claude?.hot?.snapshot(()=>({S}));

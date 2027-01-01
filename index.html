@@ -177,14 +177,36 @@ function line(a,b,col,w,dash){g.strokeStyle=col;g.lineWidth=w;g.setLineDash(dash
 g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.setLineDash([])}
 function text(s,x,y,col,sz){g.fillStyle=col;g.font=(sz||11)+'px system-ui';g.textAlign='center';g.fillText(s,x,y)}
 const bg=document.createElement('canvas');
-/* вигадане місто без прив'язки до реальної географії */
+/* вигадана мапа: вулиці, квартали, парки; без прив'язки до реальної географії */
 function city(){const d=Math.min(dpr(),Math.sqrt(8e6/(W*H)));bg.width=W*d;bg.height=H*d;const c=bg.getContext('2d');c.setTransform(d,0,0,d,0,0);
-let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
-c.fillStyle='#101a26';c.fillRect(0,0,W,H);
-for(let y=6;y<H;y+=58)for(let x=6;x<W;x+=72){const park=rnd()<.1;c.fillStyle=park?'#12291f':'#142130';c.fillRect(x,y,62,48);
-for(let i=0;i<(park?7:4);i++){c.fillStyle=park?'#1a3a2a':'#19293a';if(park){c.beginPath();c.arc(x+8+rnd()*46,y+8+rnd()*32,5,0,7);c.fill()}
-else c.fillRect(x+4+(i%2)*30,y+4+(i/2|0)*22,16+rnd()*9,11+rnd()*7)}}
-c.fillStyle='#8aa0b6';c.globalAlpha=.25;c.textAlign='center';c.font='bold 42px system-ui';c.fillText(Z().n?'ЛЬВІВ · '+Z().n:'ЛЬВІВ',W/2,52);c.globalAlpha=1}
+const k=S?.dist??-1;let r=7+(k+2)*7919;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+const path=(pts,col,w,dash)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.setLineDash(dash||[]);c.beginPath();c.moveTo(pts[0][0],pts[0][1]);
+for(let i=1;i<pts.length-1;i++)c.quadraticCurveTo(pts[i][0],pts[i][1],(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2);
+const e=pts[pts.length-1];c.lineTo(e[0],e[1]);c.stroke();c.setLineDash([])};
+const wavy=(vert,at,amp)=>{const L=vert?H:W,p=[];for(let s=-60;s<=L+120;s+=150){const o=at+(rnd()-.5)*amp;p.push(vert?[o,s]:[s,o])}return p};
+const disc=(x,y,rad,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,rad,0,7);c.fill()};
+c.fillStyle='#121d2a';c.fillRect(0,0,W,H);
+/* квартали з будинками */
+const panel=k===3||k===6,priv=k===2,dense=k===0;
+for(let y=4;y<H;y+=66)for(let x=4;x<W;x+=82){const jx=x+(rnd()-.5)*8,jy=y+(rnd()-.5)*8;c.fillStyle='#172535';c.fillRect(jx,jy,72,56);c.fillStyle='#1f3145';
+if(panel&&rnd()<.6){const v=rnd()<.5;for(let i=0;i<3;i++)v?c.fillRect(jx+8+i*21,jy+6,11,44):c.fillRect(jx+7,jy+7+i*16,58,9)}
+else if(priv){for(let i=0;i<5;i++){c.fillRect(jx+5+rnd()*54,jy+5+rnd()*38,10,9);disc(jx+6+rnd()*60,jy+6+rnd()*44,3,'#1d3a2c');c.fillStyle='#1f3145'}}
+else{const n=dense?3:2;for(let i=0;i<n;i++)for(let j=0;j<2;j++)if(rnd()<(dense?.95:.75))c.fillRect(jx+5+i*(64/n),jy+5+j*25,64/n-5,(dense?21:15)+rnd()*3)}}
+/* парки і ставок */
+const park=(x,y,rad)=>{c.fillStyle='#14302a';c.beginPath();for(let i=0;i<=12;i++){const a=i/12*6.283,q=rad*(.75+rnd()*.4);c[i?'lineTo':'moveTo'](x+Math.cos(a)*q*1.3,y+Math.sin(a)*q)}c.fill();
+for(let i=0;i<rad/3;i++)disc(x+(rnd()-.5)*rad*1.7,y+(rnd()-.5)*rad*1.3,3+rnd()*3,'#1e4436')};
+park(W*.18,H*.3,priv?150:90);park(W*.8,H*.72,priv?130:75);park(W*.72,H*.16,60);
+c.fillStyle='#163a55';c.beginPath();c.ellipse(W*.2,H*.74,62,36,.4,0,7);c.fill();
+/* вулиці */
+const streets=[wavy(false,H*.22,70),wavy(false,H*.5,90),wavy(false,H*.8,70),wavy(true,W*.28,80),wavy(true,W*.64,90)];
+streets.forEach(p=>path(p,'#0d1520',19));streets.forEach(p=>path(p,'#33475e',13));
+[wavy(false,H*.36,50),wavy(false,H*.66,50),wavy(true,W*.46,60),wavy(true,W*.86,50),wavy(true,W*.1,50)].forEach(p=>path(p,'#2a3c51',7));
+const ring=[];for(let i=0;i<=14;i++){const a=i/14*6.283;ring.push([W/2+Math.cos(a)*W*.3,H/2+Math.sin(a)*H*.27])}path(ring,'#0d1520',17);path(ring,'#3b506a',11);
+streets.slice(0,3).forEach(p=>path(p,'#5a6f88',1.5,[8,10]));
+/* площа в центрі, колія для Залізничного */
+if(dense){disc(W/2,H/2,58,'#33475e');disc(W/2,H/2,40,'#1f3145');disc(W/2,H/2,12,'#1e4436')}
+if(k===1){const rail=wavy(false,H*.64,40);path(rail,'#0d1520',22);path(rail,'#8d9bad',14,[3,9]);path(rail,'#121d2a',8);path(rail,'#8d9bad',2)}
+c.fillStyle='#8aa0b6';c.globalAlpha=.4;c.textAlign='center';c.font='bold 42px system-ui';c.fillText(Z().n?'ЛЬВІВ · '+Z().n:'ЛЬВІВ',W/2,52);c.globalAlpha=1}
 /* підказка: одна найважливіша дія прямо зараз */
 function online(){const seen=new Set([0]),q=[0];while(q.length){const u=q.shift();S.links.forEach(l=>{if(l.cut)return;const v=l.a===u?l.b:l.b===u?l.a:-1;if(v>=0&&!seen.has(v)){seen.add(v);q.push(v)}})}return seen}
 function advice(){
@@ -579,7 +601,8 @@ c.fillText('⭐ '+(S.score|0)+' · рівень '+S.lvl+' · абонентів 
 guide=gd;Object.assign(view,old);draw();return out}
 const note=s=>$('snote').textContent=s;
 function openShare(){if($('share').style.display==='flex')return;wasP=paused;paused=true;shot=snapshot();shotBlob=null;shot.toBlob?.(b=>shotBlob=b,'image/png');
-$('simg').src=shot.toDataURL?.('image/png')||'';note('Можна також затиснути картинку (або права кнопка) і зберегти.');$('share').style.display='flex'}
+$('simg').src=shot.toDataURL?.('image/png')||'';let can=false;try{can=!!navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){}
+$('ssend').style.display=can?'':'none';note(can?'Тисни «Надіслати» і вибери, куди.':'Тисни «Копіювати» і встав у чат, або правою кнопкою по картинці збережи її.');$('share').style.display='flex'}
 const file=()=>new File([shotBlob],'net-chaos.png',{type:'image/png'});
 $('ssend').onclick=async()=>{try{if(!shotBlob||!navigator.canShare?.({files:[file()]}))return note('Цей браузер не вміє надсилати напряму. Збережи або скопіюй картинку.');
 await navigator.share({files:[file()],title:'Мережевий хаос',text:'Мій рахунок: '+(S.score|0)+'. Побий!'})}catch(e){if(e.name!=='AbortError')note('Тут надсилання заблоковане. Затисни картинку, щоб зберегти.')}};

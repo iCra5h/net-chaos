@@ -595,22 +595,25 @@ function snapshot(){const old={...view},ns=S.nodes.filter(n=>!n.dead).map(P);
 const x0=Math.min(...ns.map(p=>p.x))-60,x1=Math.max(...ns.map(p=>p.x))+60,y0=Math.min(...ns.map(p=>p.y))-70,y1=Math.max(...ns.map(p=>p.y))+70;
 view.z=Math.min(1.3,VW/(x1-x0),VH/(y1-y0));view.x=(x0+x1)/2-VW/view.z/2;view.y=(y0+y1)/2-VH/view.z/2;
 const gd=guide;guide=()=>{};draw();
-const W0=cv.width||VW,H0=cv.height||VH,head=Math.round(Math.max(110,W0*.17)),foot=Math.round(head*.36),out=document.createElement('canvas');out.width=W0;out.height=H0+head+foot;
+const W0=cv.width||VW,H0=cv.height||VH,head=Math.round(Math.max(110,W0*.17)),out=document.createElement('canvas');out.width=W0;out.height=H0+head;
 const c=out.getContext('2d');c.fillStyle='#101a26';c.fillRect(0,0,W0,out.height);c.drawImage(cv,0,head);
 c.fillStyle='#1a2635';c.fillRect(0,0,W0,head);c.textAlign='center';c.fillStyle='#e8eef5';c.font='bold '+Math.round(head*.3)+'px system-ui';c.fillText((S.name||'Мій провайдер')+(Z().n?' · '+Z().n:''),W0/2,head*.4,W0-20);
 c.fillStyle='#ffd24a';c.font=Math.round(head*.2)+'px system-ui';
 c.fillText('⭐ '+(S.score|0)+' · рівень '+S.lvl+' · абонентів '+online_n()+'. Побий!',W0/2,head*.7,W0-20);
-c.fillStyle='#35c28f';c.font=Math.round(head*.16)+'px system-ui';c.fillText('Грати: '+LINK.replace(/^https?:\/\//,''),W0/2,H0+head+foot*.68,W0-20);
 guide=gd;Object.assign(view,old);draw();return out}
 const note=s=>$('snote').textContent=s;
-function openShare(){if($('share').style.display==='flex')return;wasP=paused;paused=true;shot=snapshot();shotBlob=null;shot.toBlob?.(b=>shotBlob=b,'image/png');
+function openShare(){if($('share').style.display==='flex')return;wasP=paused;paused=true;shot=snapshot();shotBlob=null;setStep(false);shot.toBlob?.(b=>shotBlob=b,'image/png');
 $('simg').src=shot.toDataURL?.('image/png')||'';let can=false;try{can=!!navigator.canShare?.({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){}
 $('ssend').style.display=can?'':'none';note(can?'Тисни «Надіслати»: піде картинка з посиланням.':'Тисни «Копіювати» і встав у чат.');$('share').style.display='flex'}
 const file=()=>new File([shotBlob],'net-chaos.png',{type:'image/png'});
 $('ssend').onclick=async()=>{try{if(!shotBlob||!navigator.canShare?.({files:[file()]}))return note('Цей браузер не вміє надсилати напряму. Збережи або скопіюй картинку.');
 await navigator.share({files:[file()],title:'Мережевий хаос',text:'Мій рахунок: '+(S.score|0)+'. Побий! '+LINK})}catch(e){if(e.name!=='AbortError')note('Тут надсилання заблоковане. Затисни картинку, щоб зберегти.')}};
 $('ssave').onclick=()=>{const a=document.createElement('a');a.href=$('simg').src;a.download='net-chaos.png';document.body?.appendChild(a);a.click?.();a.remove?.();note('Якщо файл не зберігся, затисни картинку.')};
-$('scopy').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':shotBlob,'text/plain':new Blob(['Мій рахунок: '+(S.score|0)+'. Побий! '+LINK],{type:'text/plain'})})]);note('Скопійовано, встав у чат.')}catch(e){note('Копіювання тут недоступне. Затисни картинку.')}};
+/* одна кнопка, два кроки: картинка, потім окремо посилання */
+let linkStep=false;const setStep=v=>{linkStep=v;$('scopy').textContent=v?'🔗 Копіювати посилання':'Копіювати'};
+$('scopy').onclick=async()=>{const m='Мій рахунок: '+(S.score|0)+'. Побий! '+LINK;
+if(linkStep){try{await navigator.clipboard.writeText(m);note('Встав у поле підпису під картинкою й надсилай одним повідомленням.');setStep(false)}catch(e){note(m)}return}
+try{await navigator.clipboard.write([new ClipboardItem({'image/png':shotBlob})]);note('Встав картинку в чат, але не надсилай. Повернись, натисни ще раз і встав посилання в підпис.');setStep(true)}catch(e){note('Копіювання картинки тут недоступне. Затисни її або права кнопка.')}};
 $('sclose').onclick=()=>{$('share').style.display='none';paused=wasP};
 $('shbtn').onclick=openShare;$('share2').onclick=openShare;
 window.claude?.hot?.snapshot(()=>({S}));

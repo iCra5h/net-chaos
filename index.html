@@ -49,13 +49,14 @@ header{flex-wrap:nowrap;font-size:12px;padding:6px 10px;gap:6px}
 footer{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:40px;gap:6px;overflow:visible;padding-left:8px;padding-right:8px;min-height:calc(94px + max(8px,env(safe-area-inset-bottom)));align-content:start;align-items:stretch}
 footer button{min-width:0;padding:2px 2px;font-size:12px;white-space:nowrap;line-height:1.15;overflow:hidden}footer small{display:block;font-size:11px;opacity:.75}
 #go{margin:12px 0 10px;padding:14px;font-size:17px}#set{margin-top:8px;background:#0e1621;border-radius:8px;padding:0 10px}#set summary{padding:10px 0;cursor:pointer;font-size:13px}#set[open]{padding-bottom:10px}#set #lvls{margin-top:4px}#nm{margin-top:0}
+#lnote{font-size:12px;color:var(--mut);margin-top:6px;min-height:16px}
 </style>
 </head>
 <body>
 <header><div id="stats"><span id="money"></span><span id="score"></span><span id="lost"></span><span id="lv"></span></div><button id="shbtn">📤</button><button id="snd">🔊</button><button id="help">?</button></header><div id="hint"></div>
 <main>
 <canvas id="c"></canvas><div id="msg"></div><div id="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zfit">⤢</button></div>
-<div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">🔌 Тягни пальцем від <b>ISP</b> до будинку.<br>🔧 Тапай по обривах і обладнанню.<br>💡 Що робити далі, скаже <b>підказка вгорі</b>.</p><button id="go">▶ Грати</button><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><details id="set"><summary>⚙️ <span id="sum"></span></summary><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div><label for="dist">Район для вільної гри</label><select id="dist"></select><div id="dnote"></div><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div></details></div><button id="share2" style="display:none">📤 Поділитися</button><button id="new" style="display:none">Нова гра</button></div></div>
+<div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">🔌 Тягни пальцем від <b>ISP</b> до будинку.<br>🔧 Тапай по обривах і обладнанню.<br>💡 Що робити далі, скаже <b>підказка вгорі</b>.</p><button id="go">▶ Грати</button><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><details id="set"><summary>⚙️ <span id="sum"></span></summary><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div><div id="lnote"></div><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div><label for="dist">Район для вільної гри</label><select id="dist"></select><div id="dnote"></div></details></div><button id="share2" style="display:none">📤 Поділитися</button><button id="new" style="display:none">Нова гра</button></div></div>
 <div id="shop"><div class="card"><h2>Плюшки провайдера</h2><p id="pmoney"></p><div id="plist"></div><button id="close">Закрити</button></div></div>
 <div id="rules"><div class="card"><h2>Правила підключення</h2><ul>
 <li><b>Абонент</b>: від ISP, SW, дільника або ланцюжком від сусіда.</li>
@@ -730,8 +731,12 @@ const before=hazards();step4(dt);
 const fired=hazards().filter((v,i)=>v>before[i]+1).length;if(fired){S.ev=(S.ev||0)+fired;S.calm=Math.max(S.calm,gap)}};
 /* ===== стартовий екран і цифри по тапу ===== */
 const sum=()=>$('sum').textContent=(DIST[dist]?.n||'')+' · '+({easy:'Легко',normal:'Норма',hard:'Хардкор'})[diff];
-document.querySelectorAll('#lvls button').forEach(b=>b.addEventListener?.('click',sum));
-$('dist').addEventListener?.('change',sum);sum();
+/* опис складності і одразу видимі зміни, поки гра не почалась */
+const DNOTE={easy:'600$ на старті, 5 життів, обриви й напасті рідко',normal:'450$ на старті, 4 життя, звичайний темп',hard:'350$ на старті, 3 життя, напасті часто, абоненти нетерплячі'};
+const preview=()=>{sum();$('lnote').textContent=DNOTE[diff];if(!S.time&&!S.over){fresh();city()}};
+document.querySelectorAll('#lvls button').forEach(b=>b.addEventListener?.('click',preview));
+$('dist').addEventListener?.('change',preview);$('lnote').textContent=DNOTE[diff];
+sum();
 const downUi=cv.onpointerdown;cv.onpointerdown=e=>{const i=nodeAt(pos(e));if(i>=0&&S.nodes[i].type==='house')S.nodes[i].peek=t+2.5;downUi(e)};
 window.claude?.hot?.snapshot(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

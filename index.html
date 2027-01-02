@@ -48,13 +48,14 @@ header{flex-wrap:nowrap;font-size:12px;padding:6px 10px;gap:6px}
 #txt{line-height:1.45}
 footer{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:40px;gap:6px;overflow:visible;padding-left:8px;padding-right:8px;min-height:calc(94px + max(8px,env(safe-area-inset-bottom)));align-content:start;align-items:stretch}
 footer button{min-width:0;padding:2px 2px;font-size:12px;white-space:nowrap;line-height:1.15;overflow:hidden}footer small{display:block;font-size:11px;opacity:.75}
+#go{margin:12px 0 10px;padding:14px;font-size:17px}#set{margin-top:8px;background:#0e1621;border-radius:8px;padding:0 10px}#set summary{padding:10px 0;cursor:pointer;font-size:13px}#set[open]{padding-bottom:10px}#set #lvls{margin-top:4px}#nm{margin-top:0}
 </style>
 </head>
 <body>
 <header><div id="stats"><span id="money"></span><span id="score"></span><span id="lost"></span><span id="lv"></span></div><button id="shbtn">📤</button><button id="snd">🔊</button><button id="help">?</button></header><div id="hint"></div>
 <main>
 <canvas id="c"></canvas><div id="msg"></div><div id="zoom"><button id="zin">＋</button><button id="zout">－</button><button id="zfit">⤢</button></div>
-<div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">Ти провайдер. Підключай абонентів, заробляй і не дай мережі лягти.<br><br>🔌 <b>Підключити:</b> тягни пальцем від <b>ISP</b> до будинку.<br>🔧 <b>Полагодити чи покращити:</b> тапни по кабелю або обладнанню.<br>📦 <b>Не вистачає портів:</b> постав комутатор <b>SW</b>.<br>⏳ <b>Заявка</b> чекає 30 с. Обирай, кого вигідніше взяти.<br>❤ <b>Абонент пішов:</b> мінус життя. Тапни по ньому, щоб повернути.<br><br>Не знаєш, що робити? Дивись <b>підказку вгорі</b>. Усі правила під кнопкою <b>?</b>.</p><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div><label for="dist">Район для вільної гри</label><select id="dist"></select><div id="dnote"></div></div><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div><button id="go">Вільна гра</button><button id="share2">📤 Поділитися</button><button id="new" style="display:none">Нова гра</button></div></div>
+<div id="ov"><div id="box"><h1 id="ttl">Мережевий хаос: Львів</h1><p id="txt">🔌 Тягни пальцем від <b>ISP</b> до будинку.<br>🔧 Тапай по обривах і обладнанню.<br>💡 Що робити далі, скаже <b>підказка вгорі</b>.</p><button id="go">▶ Грати</button><div id="nm"><div id="modes"><button id="mtut">🎓 Туторіал</button><button id="mmis">🎯 Місії</button><button id="mday">📅 Виклик дня</button><button id="mtop">🏆 Рекорди</button></div><details id="set"><summary>⚙️ <span id="sum"></span></summary><label for="pname">Назва твого провайдера</label><input id="pname" maxlength="16" autocomplete="off" placeholder="Мій провайдер"><div id="nerr"></div><label for="dist">Район для вільної гри</label><select id="dist"></select><div id="dnote"></div><div id="lvls"><button data-d="easy">Легко</button><button data-d="normal">Норма</button><button data-d="hard">Хардкор</button></div></details></div><button id="share2" style="display:none">📤 Поділитися</button><button id="new" style="display:none">Нова гра</button></div></div>
 <div id="shop"><div class="card"><h2>Плюшки провайдера</h2><p id="pmoney"></p><div id="plist"></div><button id="close">Закрити</button></div></div>
 <div id="rules"><div class="card"><h2>Правила підключення</h2><ul>
 <li><b>Абонент</b>: від ISP, SW, дільника або ланцюжком від сусіда.</li>
@@ -308,7 +309,7 @@ house(n,p,g.fillStyle);
 if(n.kind==='biz'&&!lite()){g.fillStyle='#ffd24a';g.fillRect(p.x-24,p.y+28,48,14);text('БІЗНЕС',p.x,p.y+39,'#0e1621',10)}
 if(n.kind==='mkd'&&!lite())text('МКД',p.x,p.y+39,'#8aa0b6',10);
 if(n.gone){text('пішов',p.x,p.y+30,'#8aa0b6');return}
-text(lite()?'':Math.round(load(n))+'M',p.x,p.y+10,n.hole>0?'#fff':'#06251a');
+if(t<n.peek){g.fillStyle='#0e1621e6';g.fillRect(p.x-22,p.y+3,44,15);text(Math.round(load(n))+'M',p.x,p.y+14,'#e8eef5')}
 g.fillStyle='#2a3b50';g.fillRect(p.x-16,p.y+20,32,5);
 g.fillStyle=n.mood>60?'#35c28f':n.mood>30?'#f5b942':'#ff5a5f';g.fillRect(p.x-16,p.y+20,32*n.mood/100,5)});
 const SPC={'100M':'#5d6d80','1G':'#2b6cff','10G':'#b8860b',PON:'#12809c'};
@@ -329,6 +330,7 @@ else if(n.gone){if(!n.back)bubble('повернути?','#3fd0ff')}
 else if(n.promo>0)bubble('🎁 '+Math.ceil(n.promo)+'с','#35c28f');
 else if(n.mood<40&&t*3%1<.7)bubble(n.back?'йде!':'йде! тапни','#ff8a5a')});
 guide();
+$('share2').style.display=S.time>1?'':'none';
 put('money','💰 '+(S.money|0)+'$');put('score','⭐ '+(S.score|0));
 put('lost','❤ Життя: '+(D().lives-S.lost));
 put('lv','Рів. '+S.lvl+(S.lvl<LV.length?' · '+Math.max(0,Math.min(99,(S.score-LV[S.lvl-1])/(LV[S.lvl]-LV[S.lvl-1])*100|0))+'%':' · макс')+((!S.mode||S.mode==='free')&&!S.won?' · 🏙 '+online_n()+'/'+GOAL:''));
@@ -426,12 +428,12 @@ $('rclose').onclick=()=>{$('rules').style.display='none';paused=was};
 $('perks').onclick=()=>{if($('rules').style.display==='flex'||S.over||$('ov').style.display!=='none')return;was=paused;paused=true;shop();$('shop').style.display='flex'};
 $('close').onclick=()=>{$('shop').style.display='none';paused=was};
 $('go').onclick=()=>{if(S.over||menu&&!S.time){const v=cleanName($('pname').value||'');
-if(badName(v))return $('nerr').textContent='Без матюків, будь ласка. Придумай іншу назву.';
+if(badName(v))return $('set').open=true,$('nerr').textContent='Без матюків, будь ласка. Придумай іншу назву.';
 $('nerr').textContent='';pname=v;try{localStorage.setItem('nc_name',v)}catch(e){}fresh()}play()};
 $('pname').value=pname;
 $('dist').innerHTML=DIST.map((z,i)=>'<option value="'+i+'">'+z.n+'</option>').join('');$('dist').value=dist;$('dnote').textContent=DIST[dist].d;
 $('dist').onchange=()=>{dist=+$('dist').value;$('dnote').textContent=DIST[dist].d;try{localStorage.setItem('nc_dist',dist)}catch(e){}};
-$('new').onclick=()=>{menu=true;$('ttl').textContent='Нова гра';$('txt').textContent='Обери складність.';$('go').textContent='Вільна гра';$('new').style.display='none';$('lvls').style.display=$('nm').style.display='';S.time=0;marks()};
+$('new').onclick=()=>{menu=true;$('ttl').textContent='Нова гра';$('txt').textContent='Обери складність.';$('go').textContent='▶ Грати';$('new').style.display='none';$('lvls').style.display=$('nm').style.display='';S.time=0;marks()};
 $('pause').onclick=()=>{if(S.over||$('ov').style.display!=='none')return;paused=true;$('ttl').textContent='Пауза';$('txt').textContent='';$('go').textContent='Продовжити';$('new').style.display='';$('lvls').style.display=$('nm').style.display='none';$('ov').style.display='flex'};
 ['sw','olt','split'].forEach(k=>$(k).onclick=()=>{setSw(swMode===k?false:k);say(swMode?'Тапни порожнє місце':'')});
 $('cut').onclick=()=>{cutMode=!cutMode;$('cut').classList.toggle('on',cutMode);say(cutMode?'Тапни кабель чи SW':'')};
@@ -478,7 +480,7 @@ let stars=store('nc_stars',{});
 const TUT=['Крок 1/4. Тягни пальцем від ISP до будинку','Крок 2/4. Натисни «SW» внизу і тапни порожнє місце',
 'Крок 3/4. З’єднай ISP → SW, а потім SW → інший будинок','Крок 4/4. Обрив! Тапни по червоному пунктиру'];
 
-function saveName(){const v=cleanName($('pname').value||'');if(badName(v)){$('nerr').textContent='Без матюків, будь ласка.';return false}
+function saveName(){const v=cleanName($('pname').value||'');if(badName(v)){$('set').open=true;$('nerr').textContent='Без матюків, будь ласка.';return false}
 $('nerr').textContent='';pname=v;keep0(v);return true}
 const keep0=v=>{try{localStorage.setItem('nc_name',v)}catch(e){}};
 function show(title,txt,btn,fn){paused=true;drag=null;after=fn;$('ttl').textContent=title;$('txt').textContent=txt;$('go').textContent=btn;
@@ -726,6 +728,11 @@ S.nextDark=Math.max(S.nextDark,hold+1.2);S.nextDdos=Math.max(S.nextDdos,hold+1.8
 S.calm=Math.max(0,(S.calm||0)-dt);
 const before=hazards();step4(dt);
 const fired=hazards().filter((v,i)=>v>before[i]+1).length;if(fired){S.ev=(S.ev||0)+fired;S.calm=Math.max(S.calm,gap)}};
+/* ===== стартовий екран і цифри по тапу ===== */
+const sum=()=>$('sum').textContent=(DIST[dist]?.n||'')+' · '+({easy:'Легко',normal:'Норма',hard:'Хардкор'})[diff];
+document.querySelectorAll('#lvls button').forEach(b=>b.addEventListener?.('click',sum));
+$('dist').addEventListener?.('change',sum);sum();
+const downUi=cv.onpointerdown;cv.onpointerdown=e=>{const i=nodeAt(pos(e));if(i>=0&&S.nodes[i].type==='house')S.nodes[i].peek=t+2.5;downUi(e)};
 window.claude?.hot?.snapshot(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>

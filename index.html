@@ -64,6 +64,8 @@ footer button{min-width:0;padding:2px 2px;font-size:12px;white-space:nowrap;line
 <li><b>Кільце</b> можна лише з керованим SW (STP), інакше шторм.</li>
 <li><b>SLA-клієнт</b> (з рівня 3): з резервним шляхом платить значно більше, за обрив зв'язку штраф 150$.</li>
 <li><b>Гроза</b> (з рівня 3): палить SW або OLT, рятує грозозахист.</li>
+<li><b>Обрив</b>: тап по червоному пунктиру викликає монтажника (30$).</li>
+<li><b>Година пік</b> (з рівня 2, 19:00–23:00): трафік +35%.</li>
 <li><b>Апгрейд кабелю</b>: 100M → 1G → 10G (тап).</li></ul><button id="rclose">Зрозуміло</button></div></div>
 <div id="panel"><div class="card"><h2 id="ptitle"></h2><div id="plist2"></div><button id="pclose">Назад</button></div></div>
 <div id="share"><div class="card"><img id="simg" alt="Знімок мережі"><p id="snote"></p><div class="row3"><button id="ssend">Надіслати</button><button id="ssave">Зберегти</button><button id="scopy">Копіювати</button></div><button id="sclose">Закрити</button></div></div>
@@ -128,7 +130,7 @@ const cap=l=>l.pon?2500:CAP[l.lvl];
 const cost=(a,b)=>Math.round(30+Math.hypot(S.nodes[a].x-S.nodes[b].x,S.nodes[a].y-S.nodes[b].y)*K*120*(Z().cost||1));
 
 /* маршрути: найкоротші за кількістю хопів від ISP */
-const load=n=>n.hole>0?0:(S.perks.cache?.8:1)*(S.perks.iptv?1.15:1)*n.dem*(n.atk>0&&!S.filter?4:1);
+const load=n=>n.hole>0?0:(S.perks.cache?.8:1)*(S.perks.iptv?1.15:1)*n.dem*(n.atk>0&&!S.filter?4:1)*rush();
 function route(){
 const par={},dep={},bad=[];
 S.links.forEach(l=>l.blk=l.storm=false);
@@ -243,12 +245,12 @@ if(dense){disc(W/2,H/2,58,'#33475e');disc(W/2,H/2,40,'#1f3145');disc(W/2,H/2,12,
 if(k===1){const rail=wavy(false,H*.64,40);path(rail,'#0d1520',22);path(rail,'#8d9bad',14,[3,9]);path(rail,'#121d2a',8);path(rail,'#8d9bad',2)}
 c.fillStyle='#8aa0b6';c.globalAlpha=.4;c.textAlign='center';c.font='bold 42px system-ui';c.fillText(Z().n?'ЛЬВІВ · '+Z().n:'ЛЬВІВ',W/2,52);c.globalAlpha=1}
 /* підказка: одна найважливіша дія прямо зараз */
-function online(){const seen=new Set([0]),q=[0];while(q.length){const u=q.shift();S.links.forEach(l=>{if(l.cut)return;const v=l.a===u?l.b:l.b===u?l.a:-1;if(v>=0&&!seen.has(v)){seen.add(v);q.push(v)}})}return seen}
+function online(){const seen=new Set([0]),q=[0];while(q.length){const u=q.shift();S.links.forEach(l=>{if(l.cut&&!queued(l))return;const v=l.a===u?l.b:l.b===u?l.a:-1;if(v>=0&&!seen.has(v)){seen.add(v);q.push(v)}})}return seen}
 function advice(){
 const N=S.nodes,alive=(n,i)=>!n.dead&&!n.gone,on=online(),near=i=>S.links.filter(l=>l.a===i||l.b===i);
 if(storm)return{t:'⚠ Петля! Натисни «Демонтаж» і тапни по кабелю, що блимає',btn:'cut',link:S.links.find(l=>l.storm)};
 if((S.total||0)>coreCap()*.95){const nx=ISP[S.tier+1],c=nx?nx.c:upCost();if(S.money>=c)return{t:'⚠ ISP захлинається: тапни по ньому, '+(nx?'новий роутер':'аплінк +10G')+' ('+c+'$)',node:0}}
-let l=S.links.find(l=>l.cut);if(l)return{t:'✂ Обрив! Тапни по червоному пунктиру (30$)',link:l};
+let l=S.links.find(l=>l.cut&&!queued(l));if(l)return{t:'✂ Обрив! Тапни по червоному пунктиру (30$)',link:l};
 let i=N.findIndex(n=>n.hung&&!n.dead);if(i>=0)return{t:'Комутатор завис: тапни по ньому',node:i};
 i=N.findIndex(n=>n.atk>0&&!n.hole&&!S.filter&&alive(n));if(i>=0)return{t:'DDoS! Тапни по червоному абоненту',node:i};
 i=N.findIndex(n=>n.type==='house'&&alive(n)&&!n.lead&&!n.back&&n.mood<40);if(i>=0)return{t:'Абонент іде! Тапни по ньому, щоб втримати',node:i};
@@ -279,7 +281,7 @@ if(h.to!=null&&!drag){const a=P(S.nodes[h.from]),b=P(S.nodes[h.to]),q=performanc
 g.font='24px system-ui';g.textAlign='center';g.fillText('👆',a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q+20)}}
 const shown={},put=(id,v)=>{if(shown[id]!==v)$(id).textContent=shown[id]=v};
 function draw(){
-g.clearRect(view.x,view.y,VW/view.z,VH/view.z);{const q=bg.width/W||1,x0=Math.max(0,view.x),y0=Math.max(0,view.y),vw=Math.min(W,view.x+VW/view.z)-x0,vh=Math.min(H,view.y+VH/view.z)-y0;g.drawImage(bg,x0*q,y0*q,vw*q,vh*q,x0,y0,vw,vh)}
+g.clearRect(view.x,view.y,VW/view.z,VH/view.z);{const q=bg.width/W||1,x0=Math.max(0,view.x),y0=Math.max(0,view.y),vw=Math.min(W,view.x+VW/view.z)-x0,vh=Math.min(H,view.y+VH/view.z)-y0;g.drawImage(bg,x0*q,y0*q,vw*q,vh*q,x0,y0,vw,vh);const nt=dayOn()?dark01():.5;g.fillStyle=nt>.5?'rgba(2,6,18,'+(nt-.5)*.8+')':'rgba(120,165,230,'+(.5-nt)*.18+')';g.fillRect(x0,y0,vw,vh)}
 const tags=[];
 S.links.forEach(l=>{const a=P(S.nodes[l.a]),b=P(S.nodes[l.b]),u=l.load/cap(l)||0;
 const col=l.storm?(t*6%1<.5?'#d36bff':'#ff5a5f'):l.blk?'#6b7c90':l.cut?'#ff5a5f':u>1?'#ff5a5f':u>.7?'#f5b942':l.pon?'#3fd0ff':'#35c28f';
@@ -287,7 +289,7 @@ if(!lite()&&!l.cut&&!l.blk){g.globalAlpha=.18;line(a,b,col,11+l.lvl*3);g.globalA
 line(a,b,col,l.pon?2:3+l.lvl*3,l.cut||l.blk?[6,8]:null);
 const feed=l.pon&&(S.nodes[l.a].type==='olt'||S.nodes[l.b].type==='olt');
 const sp=l.pon?'PON':CAPN[l.lvl];if(l.lvl&&!l.cut&&!l.blk)line(a,b,'#0e1621',l.lvl*1.5);
-tags.push([a,b,l.cut?'✂ обрив':l.storm?'петля':l.blk?'резерв':l.pon?(feed?Math.round(l.load||0)+'/2.5G':''):Math.round(l.load||0)+'M',l.pon&&!(feed)?'':sp,l]);
+tags.push([a,b,l.cut?(queued(l)?'🚐 їде':'✂ обрив'):l.storm?'петля':l.blk?'резерв':l.pon?(feed?Math.round(l.load||0)+'/2.5G':''):Math.round(l.load||0)+'M',l.pon&&!(feed)?'':sp,l]);
 l.tag=null;
 if(l.from!==null&&!l.cut&&!l.storm){const s=P(S.nodes[l.from]),d=l.from===l.a?b:a;
 for(let i=0;i<3;i++){const k=(t*.5+i/3)%1,q=along(s,d,k);g.fillStyle='#fff';g.beginPath();g.arc(q.x,q.y,2.8,0,7);g.fill()}}});
@@ -349,7 +351,7 @@ k=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1))),d=Math.hy
 const v=d-(l.cut||l.load>cap(l)?14:0);if(d<Math.max(20,16/view.z)&&v<score){score=v;best=i}});return best}
 function tapLink(i){const l=S.links[i];
 if(cutMode){S.links.splice(i,1);say('Кабель демонтовано');return}
-if(l.blk&&!cutMode)return say('Резервний лінк, увімкнеться при обриві');if(l.cut){if(S.money<30)return say('Бракує грошей на ремонт');S.money-=30;l.cut=false;return say('Зварили, працює')}
+if(l.blk&&!cutMode)return say('Резервний лінк, увімкнеться при обриві');if(l.cut)return callVan(l);
 if(l.pon)return say('PON-волокно, апгрейд не потрібен');
 if(l.lvl>=(S.lvl>=3?2:1))return say(l.lvl>1?'Тут уже 10G':'10G відкриється на 3 рівні');
 const c=l.lvl?300:150;if(S.money<c)return say('Апгрейд коштує '+c+'$');S.money-=c;l.lvl++;say('Тепер '+CAPN[l.lvl])}
@@ -687,6 +689,31 @@ const advice2=advice;advice=function(){const h=advice2();if(!h.t.startsWith('✅
 const i=S.nodes.findIndex(n=>n.kind==='sla'&&!n.dead&&!n.gone&&!n.lead&&n.res===false&&n.got>0);
 return i>=0?{t:'🏥 SLA без резерву: дай другий шлях кільцем через SW L2',node:i}:S.warn>0&&!S.perks.arrest?{t:'⛈ Гроза за '+Math.ceil(S.warn)+' с'}:h};
 const draw3=draw;draw=function(){draw3();if(S.warn>0){g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b102055';g.fillRect(0,0,cv.width,cv.height)}};
+/* ===== доба: доба триває 2 хвилини, увечері година пік ===== */
+const hour=()=>(9+(S?.time||0)/5)%24;
+const dayOn=()=>(!S?.mode||S.mode==='free')&&S?.lvl>=2;
+const rush=()=>dayOn()&&hour()>=19&&hour()<23?1.35:1;
+const dark01=()=>{const h=hour();return h>=21||h<5?1:h>=18?(h-18)/3:h<7?(7-h)/2:0};
+let wasRush=false;
+function drawClock(){if(!dayOn())return;const h=hour(),r=rush()>1,s=(r?'🌆 ':dark01()>.6?'🌙 ':'☀️ ')+String(h|0).padStart(2,'0')+':00'+(r?' · година пік':'');
+const d=dpr();g.setTransform(d,0,0,d,0,0);g.font='bold 12px system-ui';const w=(g.measureText(s)?.width||80)+14;
+g.fillStyle=r?'#d99a1ee6':'#0e1621cc';g.fillRect(8,8,w,22);g.textAlign='left';g.fillStyle=r?'#1a1200':'#e8eef5';g.fillText(s,15,23);g.textAlign='center'}
+
+/* ===== монтажники: обрив лагодить фургон, а не тап ===== */
+PERKS.push(['van2','🚐 Другий монтажник',300,'два обриви одночасно']);
+const linkOf=j=>S.links.find(l=>l.a===j.a&&l.b===j.b&&l.cut);
+const queued=l=>(S.jobs||[]).some(j=>j.a===l.a&&j.b===l.b);
+function callVan(l){if(queued(l))return say('Фургон уже виїхав');if(S.money<30)return say('Бракує грошей на ремонт');S.money-=30;
+const a=P(S.nodes[l.a]),b=P(S.nodes[l.b]),o=P(S.nodes[0]),m=along(a,b,.5);(S.jobs=S.jobs||[]).push({a:l.a,b:l.b,p:0,T:.8+Math.hypot(m.x-o.x,m.y-o.y)/260});
+say(S.jobs.length>(S.perks.van2?2:1)?'Монтажник зайнятий, обрив у черзі':'🚐 Монтажник виїхав')}
+function crews(dt){const n=S.perks.van2?2:1;S.jobs=(S.jobs||[]).filter(j=>{if(linkOf(j))return true;return false});
+S.jobs.slice(0,n).forEach(j=>{if((j.p+=dt/j.T)>=1){linkOf(j).cut=false;j.done=true;say('Зварили, працює');SFX.cable()}});S.jobs=S.jobs.filter(j=>!j.done)}
+function drawVans(){(S.jobs||[]).slice(0,S.perks.van2?2:1).forEach(j=>{const l=linkOf(j);if(!l)return;const o=P(S.nodes[0]),m=along(P(S.nodes[l.a]),P(S.nodes[l.b]),.5),
+k=Math.min(1,j.p),x=o.x+(m.x-o.x)*k,y=o.y+(m.y-o.y)*k,dir=m.x<o.x?-1:1;
+g.fillStyle='#00000055';g.fillRect(x-14,y+7,30,4);g.fillStyle='#ffb020';g.fillRect(x-15,y-9,30,16);g.fillStyle='#bfe6ff';g.fillRect(x+dir*8-4,y-6,8,6);
+g.fillStyle='#0e1621';[-9,9].forEach(w=>{g.beginPath();g.arc(x+w,y+8,4,0,7);g.fill()})})}
+const step3=step;step=function(dt){step3(dt);if(S.over)return;crews(dt);const r=rush()>1;if(r&&!wasRush)say('🌆 Година пік: трафік +35%');wasRush=r};
+const draw4=draw;draw=function(){draw4();const d=dpr(),z=view.z*d;g.setTransform(z,0,0,z,-view.x*z,-view.y*z);drawVans();drawClock()};
 window.claude?.hot?.snapshot(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>

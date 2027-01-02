@@ -62,10 +62,10 @@ footer button{min-width:0;padding:2px 2px;font-size:12px;white-space:nowrap;line
 <li><b>OLT</b>: до двох аплінків в ISP/SW (кільце), далі дільники.</li>
 <li><b>Дільник 1:8</b>: від OLT до абонентів, уся гілка ділить 2.5G.</li>
 <li><b>Кільце</b> можна лише з керованим SW (STP), інакше шторм.</li>
-<li><b>SLA-клієнт</b> (з рівня 3): з резервним шляхом платить значно більше, за обрив зв'язку штраф 150$.</li>
-<li><b>Гроза</b> (з рівня 3): палить SW або OLT, рятує грозозахист.</li>
+<li><b>SLA-клієнт</b> (з рівня 4): з резервним шляхом платить значно більше, за обрив зв'язку штраф 150$.</li>
+<li><b>Гроза</b> (з рівня 5): палить SW або OLT, рятує грозозахист.</li>
 <li><b>Обрив</b>: тап по червоному пунктиру викликає монтажника (30$).</li>
-<li><b>Година пік</b> (з рівня 2, 19:00–23:00): трафік +35%.</li>
+<li><b>Година пік</b> (з рівня 8, 19:00–23:00): трафік +25%.</li>
 <li><b>Апгрейд кабелю</b>: 100M → 1G → 10G (тап).</li></ul><button id="rclose">Зрозуміло</button></div></div>
 <div id="panel"><div class="card"><h2 id="ptitle"></h2><div id="plist2"></div><button id="pclose">Назад</button></div></div>
 <div id="share"><div class="card"><img id="simg" alt="Знімок мережі"><p id="snote"></p><div class="row3"><button id="ssend">Надіслати</button><button id="ssave">Зберегти</button><button id="scopy">Копіювати</button></div><button id="sclose">Закрити</button></div></div>
@@ -78,8 +78,8 @@ const PERKS=[['iptv','📺 IPTV',200,'дохід +25%, трафік +15%'],['ip'
 ['cache','🗄 Кеш-сервер',250,'трафік -20%'],['help','🎧 Підтримка 24/7',200,'абоненти терплять довше'],
 ['tech','🛵 Технік',300,'сам лагодить обриви й зависання'],['ads','📣 Реклама',150,'одразу два нові абоненти']];
 const ISP=[{p:8,cap:500},{p:12,cap:1000,c:200},{p:24,cap:3000,c:400},{p:48,cap:10000,c:900}];
-const LV=[0,1500,4500,10000,18000];
-const NEWS=['','Бізнес-клієнти платять удвічі. Відкрито PON: OLT → дільник 1:8 → абоненти.','Лінки 10G і багатоквартирні будинки.','Блекаути! Купуй ДБЖ: тап по керованому SW чи OLT.','DDoS! Тап по жертві: blackhole. Або купи фільтр тапом по ISP після останнього роутера.'];
+const LV=[0,1500,4000,8000,14000,23000,35000,52000,75000,110000];
+const NEWS=['','Бізнес-клієнти платять удвічі. Відкрито PON: OLT → дільник 1:8 → абоненти.','Лінки 10G і багатоквартирні будинки.','SLA-клієнти: платять більше, але хочуть резервний шлях.','Грози палять обладнання. Є плюшка «Грозозахист».','Блекаути! Купуй ДБЖ: тап по керованому SW чи OLT.','DDoS! Тап по жертві: blackhole. Або купи фільтр тапом по ISP після останнього роутера.','Година пік: з 19:00 до 23:00 трафік росте на 25%.','Місто росте: нові заявки приходять частіше.','Магістральний провайдер! Абоненти платять на 20% більше.'];
 const KIND={home:{d:1,pay:1},biz:{d:1.6,pay:2},mkd:{d:2.5,pay:1.3},sla:{d:1.6,pay:1.5}};
 const GEAR={sw:[8,24,48],olt:[9,17,33]},UPC=[150,300];
 /* після останнього роутера можна без обмежень докуповувати аплінки по 10G */
@@ -164,18 +164,18 @@ if(n.lead>0){if(n.got>0){const bonus=Math.round((n.kind==='mkd'||n.kind==='sla'?
 else{if((n.lead-=dt)<=0){n.dead=true;S.links=S.links.filter(l=>l.a!==i&&l.b!==i);say('Заявку забрав конкурент')}return}}
 n.dem+=dt*.2*D().k*KIND[n.kind||'home'].d;n.atk=Math.max(0,(n.atk||0)-dt);n.hole=Math.max(0,(n.hole||0)-dt);n.promo=Math.max(0,(n.promo||0)-dt);
 n.mood=Math.min(100,n.mood+dt*(n.got>.99?6:n.got>0?-(1-n.got)*12*D().k*(S.perks.help?.7:1):-3.5*D().k*(S.perks.help?.7:1)));
-S.money+=(n.promo>0?0:1)*(S.perks.iptv?1.25:1)*(S.perks.ip&&n.kind==='biz'?1.3:1)*n.dem*n.got*dt*.035*KIND[n.kind||'home'].pay;S.score+=n.got*dt*10;
+S.money+=(n.promo>0?0:1)*(S.lvl>=10?1.2:1)*(S.perks.iptv?1.25:1)*(S.perks.ip&&n.kind==='biz'?1.3:1)*n.dem*n.got*dt*.035*KIND[n.kind||'home'].pay;S.score+=n.got*dt*10;
 if(n.mood<=0){n.gone=true;S.lost++;say('Абонент пішов до конкурентів');
 const id=S.nodes.indexOf(n);if(ports(id)===1)S.links=S.links.filter(l=>l.a!==id&&l.b!==id);}});
 S.dark=Math.max(0,S.dark-dt);
 if(S.perks.tech&&(S.techT=(S.techT||0)+dt)>6){const l=S.links.find(l=>l.cut),h=S.nodes.find(n=>n.hung&&!n.dead);
 if(l||h){if(l)l.cut=false;else h.hung=false;S.techT=0;say('Технік усе полагодив')}}
-if(S.lvl>=4&&(S.nextDark-=dt)<0){S.nextDark=45+Math.random()*20;S.dark=10;say('Блекаут! Залізо без ДБЖ лежить 10 с')}
-if(S.lvl>=5&&(S.nextDdos-=dt)<0){S.nextDdos=30+Math.random()*20;const h=S.nodes.filter(n=>n.type==='house'&&!n.gone&&!n.dead&&!n.lead);
+if(S.lvl>=6&&(S.nextDark-=dt)<0){S.nextDark=45+Math.random()*20;S.dark=10;say('Блекаут! Залізо без ДБЖ лежить 10 с')}
+if(S.lvl>=7&&(S.nextDdos-=dt)<0){S.nextDdos=45+Math.random()*25;const h=S.nodes.filter(n=>n.type==='house'&&!n.gone&&!n.dead&&!n.lead);
 if(h.length){h[Math.random()*h.length|0].atk=15;say(S.filter?'DDoS відбито фільтром':'DDoS! Тапни по червоній жертві')}}
 if(!S.noLv&&S.lvl<LV.length&&S.score>=LV[S.lvl]){const bonus=150*S.lvl;S.money+=bonus;S.lvl++;if(S.lost)S.lost--;paused=true;drag=null;
 $('ttl').textContent='Рівень '+S.lvl;$('txt').textContent=NEWS[S.lvl-1]+' Бонус '+bonus+'$, і одне ❤ відновлено.';$('go').textContent='Далі';$('lvls').style.display=$('nm').style.display='none';$('new').style.display='none';$('ov').style.display='flex'}
-if(S.time>S.nextHouse){S.nextHouse+=Math.max(11,18-S.time/40)*(Z().rate||1)/D().k;const a=spawn(),b=spawn();if(a||b)say('Нові заявки: кого підключиш першим?')}
+if(S.time>S.nextHouse){S.nextHouse+=Math.max(11,18-S.time/40)*(Z().rate||1)*(S.lvl>=9?.8:1)/D().k;const a=spawn(),b=spawn();if(a||b)say('Нові заявки: кого підключиш першим?')}
 if(S.time>S.nextCut){S.nextCut+=(15+Math.random()*15)*(Z().cut||1)/D().k**2;const ok=S.links.filter(l=>!l.cut);
 if(ok.length){ok[Math.random()*ok.length|0].cut=true;say('Обрив! Тапни по кабелю (30$)')}}
 if(S.lost>=D().lives){S.over=true;paused=true;const sc=S.score|0;
@@ -382,7 +382,7 @@ function buy(c,what,fn){if(S.money<c)return say(what+' коштує '+c+'$');S.m
 function tapNode(i){const n=S.nodes[i];
 if(n.type==='isp'){const nx=ISP[S.tier+1];
 if(nx)buy(nx.c,'Роутер '+nx.p+' порти, '+nx.cap+'M',()=>S.tier++);
-else if(S.lvl>=5&&!S.filter&&(S.total||0)<=coreCap()*.9)buy(500,'DDoS-фільтр',()=>S.filter=true);
+else if(S.lvl>=7&&!S.filter&&(S.total||0)<=coreCap()*.9)buy(500,'DDoS-фільтр',()=>S.filter=true);
 else buy(upCost(),'Ще один аплінк +10G',()=>S.up=(S.up||0)+1)}
 else if(n.type==='house'){if(!n.back&&!n.lead&&(n.gone||n.mood<40)){n.back=true;n.promo=25;n.mood=90;
 if(n.gone){n.gone=false;n.free=!ports(i);S.lost=Math.max(0,S.lost-1)}
@@ -393,7 +393,7 @@ else if(n.type==='split')say('Пасивний дільник: світло йо
 else if(n.hung){n.hung=false;say('Перезавантажив')}
 else if(!n.managed)buy(120,'Апгрейд до L2',()=>n.managed=true);
 else if(canGrow(n)&&ports(i)>=maxPorts(i)-1)grow(n);
-else if(S.lvl>=4&&!n.ups)buy(100,'ДБЖ',()=>n.ups=true);
+else if(S.lvl>=6&&!n.ups)buy(100,'ДБЖ',()=>n.ups=true);
 else if(canGrow(n))grow(n);
 else say('Тут усе гаразд');
 route();draw()}
@@ -470,8 +470,8 @@ const MIS=[
 {n:'Бізнес-квартал',g:'3 бізнес-клієнти онлайн',ok:()=>S.nodes.filter(n=>n.kind==='biz'&&!n.gone&&!n.dead&&n.got>.99).length>=3,lvl:2,money:700,t:[80,130]},
 {n:'Оптика в маси',g:'5 абонентів через дільник',ok:()=>S.links.filter(l=>l.pon&&[l.a,l.b].some(i=>S.nodes[i].type==='house'&&S.nodes[i].got>0)).length>=5,lvl:2,money:1000,t:[90,150]},
 {n:'Сезон екскаваторів',g:'протримайся 90 с під обривами',sur:90,lvl:1,money:700,cut:8},
-{n:'Блекаут',g:'протримайся 90 с без світла',sur:90,lvl:4,money:900},
-{n:'Атака',g:'протримайся 90 с під DDoS',sur:90,lvl:5,money:1200}];
+{n:'Блекаут',g:'протримайся 90 с без світла',sur:90,lvl:6,money:900},
+{n:'Атака',g:'протримайся 90 с під DDoS',sur:90,lvl:7,money:1200}];
 let stars=store('nc_stars',{});
 
 /* туторіал */
@@ -487,7 +487,7 @@ function startMode(mode,mi){if(!saveName())return;after=null;Math.random=realRan
 const d0=diff;if(mode!=='free')diff=mode==='tut'?'easy':'normal';
 if(mode==='daily'){let seed=+new Date().toISOString().slice(0,10).replace(/-/g,'')%2147483646+1;Math.random=()=>(seed=seed*48271%2147483647)/2147483647}
 const z0=dist;if(mode!=='free')dist=-1;fresh();dist=z0;city();diff=d0;S.mode=mode;S.mi=mi;fx=[];prev={};S.nextFun=30;
-if(mode==='mis'){const m=MIS[mi];Object.assign(S,{lvl:m.lvl,money:m.money,noLv:true});if(m.cut)S.nextCut=12;if(m.lvl>=4){S.nextDark=15}if(m.lvl>=5){S.nextDdos=10;S.tier=2}say('Мета: '+m.g)}
+if(mode==='mis'){const m=MIS[mi];Object.assign(S,{lvl:m.lvl,money:m.money,noLv:true});if(m.cut)S.nextCut=12;if(m.lvl>=6){S.nextDark=15}if(m.lvl>=7){S.nextDdos=10;S.tier=2}say('Мета: '+m.g)}
 if(mode==='daily'){S.noLv=true;S.lvl=3;S.money=800;say('Виклик дня: 3 хвилини, набери якнайбільше ⭐')}
 if(mode==='tut'){S.nodes=S.nodes.slice(0,3);S.tut=0;S.nextHouse=S.nextCut=S.nextHang=S.nextFun=1e9;S.money=900}
 $('panel').style.display='none';play()}
@@ -673,7 +673,7 @@ function reach(to,skip){const seen=new Set([0]),q=[0];while(q.length){const u=q.
 const a=S.nodes[l.a],b=S.nodes[l.b];if(a.hung||b.hung)return;const v=l.a===u?l.b:l.b===u?l.a:-1;if(v>=0&&!seen.has(v)){seen.add(v);q.push(v)}})}return seen.has(to)}
 /* резерв є, якщо обрив будь-якого одного кабелю не відрізає клієнта */
 const reserved=i=>reach(i)&&S.links.every(l=>l.cut||reach(i,l));
-function extras(dt){if(S.mode&&S.mode!=='free'||S.lvl<3||S.over)return;
+function extras(dt){if(S.mode&&S.mode!=='free'||S.lvl<4||S.over)return;
 if((S.slaT=(S.slaT??20)-dt)<=0){S.slaT=70;if(S.nodes.filter(n=>n.kind==='sla'&&!n.dead&&!n.gone).length<3&&spawn()){const n=S.nodes[S.nodes.length-1];
 n.kind='sla';n.dem=(25+Math.random()*15)*KIND.sla.d;n.lead=45;say('🏥 SLA-клієнт! Платить більше, але хоче резервний кабель')}}
 if((S.slaC=(S.slaC||0)+dt)>1){S.slaC=0;S.nodes.forEach((n,i)=>{if(n.kind!=='sla'||n.dead||n.gone||n.lead>0)return;
@@ -682,7 +682,7 @@ if(down&&n.was){S.money=Math.max(0,S.money-150);say('SLA порушено: шт�
 if(!down&&n.res){S.money+=6;ach('sla')}})}
 if(S.warn>0){if((S.warn-=dt)<=0){S.warn=0;const gear=S.nodes.filter(n=>(n.type==='sw'||n.type==='olt')&&!n.dead&&!n.hung);
 if(S.perks.arrest)say('⚡ Грозозахист спрацював');else if(gear.length){const n=gear[Math.random()*gear.length|0];n.hung=true;S.money=Math.max(0,S.money-60);const p=P(n);spark(p.x,p.y);say('⚡ Блискавка! Ремонт 60$, тапни, щоб увімкнути')}}}
-else if((S.boltT=(S.boltT??45)-dt)<=0){S.boltT=60+Math.random()*40;if(S.nodes.some(n=>(n.type==='sw'||n.type==='olt')&&!n.dead)){S.warn=8;say('⛈ Гроза за 8 с! Грозозахист є в плюшках');SFX.alarm()}}}
+else if(S.lvl>=5&&(S.boltT=(S.boltT??45)-dt)<=0){S.boltT=60+Math.random()*40;if(S.nodes.some(n=>(n.type==='sw'||n.type==='olt')&&!n.dead)){S.warn=8;say('⛈ Гроза за 8 с! Грозозахист є в плюшках');SFX.alarm()}}}
 ACH.sla='SLA з резервом';
 const step2=step;step=function(dt){step2(dt);extras(dt)};
 const advice2=advice;advice=function(){const h=advice2();if(!h.t.startsWith('✅')&&!h.t.startsWith('Тягни пальцем'))return h;
@@ -691,8 +691,8 @@ return i>=0?{t:'🏥 SLA без резерву: дай другий шлях к�
 const draw3=draw;draw=function(){draw3();if(S.warn>0){g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b102055';g.fillRect(0,0,cv.width,cv.height)}};
 /* ===== доба: доба триває 2 хвилини, увечері година пік ===== */
 const hour=()=>(9+(S?.time||0)/5)%24;
-const dayOn=()=>(!S?.mode||S.mode==='free')&&S?.lvl>=2;
-const rush=()=>dayOn()&&hour()>=19&&hour()<23?1.35:1;
+const dayOn=()=>(!S?.mode||S.mode==='free')&&S?.lvl>=8;
+const rush=()=>dayOn()&&hour()>=19&&hour()<23?1.25:1;
 const dark01=()=>{const h=hour();return h>=21||h<5?1:h>=18?(h-18)/3:h<7?(7-h)/2:0};
 let wasRush=false;
 function drawClock(){if(!dayOn())return;const h=hour(),r=rush()>1,s=(r?'🌆 ':dark01()>.6?'🌙 ':'☀️ ')+String(h|0).padStart(2,'0')+':00'+(r?' · година пік':'');
@@ -712,8 +712,20 @@ function drawVans(){(S.jobs||[]).slice(0,S.perks.van2?2:1).forEach(j=>{const l=l
 k=Math.min(1,j.p),x=o.x+(m.x-o.x)*k,y=o.y+(m.y-o.y)*k,dir=m.x<o.x?-1:1;
 g.fillStyle='#00000055';g.fillRect(x-14,y+7,30,4);g.fillStyle='#ffb020';g.fillRect(x-15,y-9,30,16);g.fillStyle='#bfe6ff';g.fillRect(x+dir*8-4,y-6,8,6);
 g.fillStyle='#0e1621';[-9,9].forEach(w=>{g.beginPath();g.arc(x+w,y+8,4,0,7);g.fill()})})}
-const step3=step;step=function(dt){step3(dt);if(S.over)return;crews(dt);const r=rush()>1;if(r&&!wasRush)say('🌆 Година пік: трафік +35%');wasRush=r};
+const step3=step;step=function(dt){step3(dt);if(S.over)return;crews(dt);const r=rush()>1;if(r&&!wasRush)say('🌆 Година пік: трафік +25%');wasRush=r};
 const draw4=draw;draw=function(){draw4();const d=dpr(),z=view.z*d;g.setTransform(z,0,0,z,-view.x*z,-view.y*z);drawVans();drawClock()};
+/* ===== баланс: перепочинок між напастями ===== */
+const GAP={easy:[14,1],normal:[10,2],hard:[6,3]}; // [пауза в секундах, скільки поломок одночасно]
+const broken=()=>S.links.filter(l=>l.cut&&!queued(l)).length+S.nodes.filter(n=>n.hung&&!n.dead).length;
+const hazards=()=>[S.nextCut,S.nextHang,S.nextDark,S.nextDdos,S.nextFun,S.boltT];
+const step4=step;step=function(dt){const[gap,max]=GAP[S.diff]||GAP.hard;
+if(S.lvlSeen!==S.lvl){if(S.lvlSeen)S.calm=20;S.lvlSeen=S.lvl} // новий рівень: 20 с спокою
+const hold=S.mode==='tut'?0:Math.max(S.calm||0,broken()>=max?3:0);
+if(hold>0){S.nextCut=Math.max(S.nextCut,S.time+hold);S.nextHang=Math.max(S.nextHang,S.time+hold+.6);
+S.nextDark=Math.max(S.nextDark,hold+1.2);S.nextDdos=Math.max(S.nextDdos,hold+1.8);S.nextFun=Math.max(S.nextFun||0,hold+2.4);if(S.boltT!=null)S.boltT=Math.max(S.boltT,hold+3)}
+S.calm=Math.max(0,(S.calm||0)-dt);
+const before=hazards();step4(dt);
+const fired=hazards().filter((v,i)=>v>before[i]+1).length;if(fired){S.ev=(S.ev||0)+fired;S.calm=Math.max(S.calm,gap)}};
 window.claude?.hot?.snapshot(()=>({S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 </script>
